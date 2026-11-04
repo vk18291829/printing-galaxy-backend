@@ -15,6 +15,7 @@ import { useAuthStore } from '@/features/auth/auth-store';
 import { formatDate } from '@/lib/format';
 import type { Review } from '@/types/api';
 import { useProductReviews, useSubmitReview } from './api';
+import { isUploaded, MAX_REVIEW_PHOTOS, ReviewPhotoPicker, ReviewPhotoStrip, type DraftPhoto } from './review-photos';
 
 /** "★ 4.6 · 23 reviews" link under the product title that jumps to the reviews section. */
 export function RatingSummaryLink({ slug }: { slug: string }) {
@@ -38,6 +39,8 @@ function ReviewForm({ slug, existing, onDone }: { slug: string; existing: Review
   const [rating, setRating] = useState(existing?.rating ?? 0);
   const [title, setTitle] = useState(existing?.title ?? '');
   const [comment, setComment] = useState(existing?.comment ?? '');
+  const [photos, setPhotos] = useState<DraftPhoto[]>(existing?.photos ?? []);
+  const uploading = photos.some((p) => !isUploaded(p));
   const labels = t('reviews.ratingLabels', { returnObjects: true }) as string[];
 
   return (
@@ -46,11 +49,12 @@ function ReviewForm({ slug, existing, onDone }: { slug: string; existing: Review
       onSubmit={(e) => {
         e.preventDefault();
         if (!rating) return toast.error(t('reviews.pickRating'));
+        if (uploading) return toast.error(t('reviews.photosUploading'));
         void confirmAction({
           title: t('confirm.reviewTitle'),
           description: t('confirm.reviewDesc'),
           confirmLabel: t('reviews.submit'),
-          action: () => submit.mutateAsync({ rating, title, comment }),
+          action: () => submit.mutateAsync({ rating, title, comment, photoFileIds: photos.filter(isUploaded).map((p) => p.file) }),
           successTitle: t('confirm.reviewSubmitted'),
           successDescription: t('reviews.submitted'),
         }).then((ok) => ok && onDone());
@@ -70,8 +74,15 @@ function ReviewForm({ slug, existing, onDone }: { slug: string; existing: Review
         <Label htmlFor="review-comment">{t('reviews.comment')}</Label>
         <Textarea id="review-comment" rows={4} value={comment} maxLength={2000} onChange={(e) => setComment(e.target.value)} placeholder={t('reviews.commentPlaceholder')} />
       </div>
+      <div className="space-y-2">
+        <Label>
+          {t('reviews.photos')} <span className="font-normal text-muted-foreground">({t('common.optional')})</span>
+        </Label>
+        <ReviewPhotoPicker photos={photos} onChange={setPhotos} />
+        <p className="text-xs text-muted-foreground">{t('reviews.photosHint', { count: MAX_REVIEW_PHOTOS })}</p>
+      </div>
       <div className="flex flex-wrap items-center gap-2">
-        <Button type="submit" disabled={submit.isPending}>
+        <Button type="submit" disabled={submit.isPending || uploading}>
           {submit.isPending && <Spinner className="size-4 text-current" />} {t('reviews.submit')}
         </Button>
         <Button type="button" variant="ghost" onClick={onDone}>
@@ -114,6 +125,7 @@ function ReviewItem({ review, own }: { review: Review; own?: boolean }) {
       )}
       {review.title && <p className="font-semibold text-foreground">{review.title}</p>}
       {review.comment && <p className="text-sm leading-relaxed whitespace-pre-line text-muted-foreground">{review.comment}</p>}
+      {review.photos && <ReviewPhotoStrip photos={review.photos} />}
       {review.reply?.text && (
         <div className="rounded-xl bg-secondary/70 p-3 text-sm">
           <p className="text-xs font-semibold text-primary">{t('reviews.shopReply')}</p>

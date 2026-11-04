@@ -40,8 +40,6 @@ if (!readEnv('SITE_URL') && !readEnv('VITE_SITE_URL')) console.warn('[seo] VITE_
 const en = JSON.parse(readFileSync(join(root, 'src/locales/en.json'), 'utf8'));
 const sections = readFileSync(join(root, 'src/features/catalog/sections.ts'), 'utf8');
 const listOf = (name) => JSON.parse((sections.match(new RegExp(`${name} = (\\[[^\\]]*\\])`))?.[1] ?? '[]').replace(/'/g, '"'));
-const BUSINESS = listOf('BUSINESS_CATEGORIES');
-const WEDDING = listOf('WEDDING_CATEGORIES');
 const SCHOOL = listOf('SCHOOL_CATEGORIES');
 
 const PRIVATE = ['/account', '/checkout', '/cart', '/login', '/institution$', '/institution/', '/institutions/forgot-password', '/p/', '/track', '/unsubscribe'];
@@ -76,8 +74,7 @@ const shop = settings?.shop ?? {};
 const products = new Map();
 for (const p of [...institution, ...retail]) products.set(p.slug, p);
 
-const homeOf = (slug) =>
-  SCHOOL.includes(slug) ? '/institutions' : BUSINESS.includes(slug) ? '/business-printing' : WEDDING.includes(slug) ? '/wedding-cards' : '/products';
+const homeOf = (slug) => (SCHOOL.includes(slug) ? '/institutions' : '/products');
 const priceBook = (p) => (p.pricing?.retail?.enabled ? p.pricing.retail : p.pricing?.institution);
 const prices = (p) => (priceBook(p)?.enabled ? priceBook(p).tiers.map((t) => t.unitPrice) : []);
 const productList = (list) =>
@@ -91,9 +88,9 @@ const productList = (list) =>
     : '';
 const all = [...products.values()];
 const inSection = (cats) => all.filter((p) => cats.includes(p.category?.slug));
-const individual = retail.filter((p) => ![...BUSINESS, ...WEDDING, ...SCHOOL].includes(p.category?.slug));
+const individual = retail.filter((p) => !SCHOOL.includes(p.category?.slug));
 
-const nav = `<nav><a href="/">Home</a> · <a href="/products">Everyday printing</a> · <a href="/institutions">School &amp; College</a> · <a href="/business-printing">Business Works</a> · <a href="/wedding-cards">Wedding &amp; Invitations</a> · <a href="/contact">Contact</a></nav>`;
+const nav = `<nav><a href="/">Home</a> · <a href="/products">Products</a> · <a href="/institutions">For Institutions</a> · <a href="/contact">Contact</a></nav>`;
 const footer = `<footer><p>${esc(shop.name || SITE_NAME)}${shop.address ? ` · ${esc(shop.address)}` : ''}${shop.phone ? ` · +91 ${esc(shop.phone)}` : ''}${shop.hours ? ` · ${esc(shop.hours)}` : ''}</p><p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund-policy">Refunds</a> · <a href="/shipping-policy">Shipping</a></p></footer>`;
 const body = (h1, intro, extra = '') => `${nav}<main><h1>${esc(h1)}</h1><p>${esc(intro)}</p>${extra}</main>${footer}`;
 
@@ -139,10 +136,8 @@ const pages = [
   { path: '/', title: null, description: seo.homeDesc, priority: '1.0', jsonLd: businessLd,
     html: body('Printing Galaxy — printing, PVC cards, ID cards & gifts', seo.homeDesc, productList(retail.filter((p) => p.isFeatured).slice(0, 12))) },
   { path: '/products', title: seo.productsTitle, description: seo.productsDesc, priority: '0.9', html: body(seo.productsTitle, seo.productsDesc, productList(individual)),
-    jsonLd: crumbs([{ name: 'Home', path: '/' }, { name: 'Everyday printing', path: '/products' }]) },
+    jsonLd: crumbs([{ name: 'Home', path: '/' }, { name: 'Products', path: '/products' }]) },
   { path: '/institutions', title: seo.institutionsTitle, description: seo.institutionsDesc, priority: '0.9', html: body(seo.institutionsTitle, seo.institutionsDesc, productList(inSection(SCHOOL))) },
-  { path: '/business-printing', title: seo.businessTitle, description: seo.businessDesc, priority: '0.9', html: body(seo.businessTitle, seo.businessDesc, productList(inSection(BUSINESS))) },
-  { path: '/wedding-cards', title: seo.weddingTitle, description: seo.weddingDesc, priority: '0.9', html: body(seo.weddingTitle, seo.weddingDesc, productList(inSection(WEDDING))) },
   { path: '/contact', title: seo.contactTitle, description: seo.contactDesc, priority: '0.6', html: body(seo.contactTitle, seo.contactDesc) },
   { path: '/institutions/register', title: en.auth?.registerTitle ?? 'Register your institution', description: seo.registerDesc, priority: '0.5', html: body(en.auth?.registerTitle ?? 'Register', seo.registerDesc) },
   ...[['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund-policy', 'refund'], ['/shipping-policy', 'shipping']].map(([path, kind]) => ({
@@ -154,7 +149,7 @@ for (const p of products.values()) {
   const name = p.name.en;
   const description = clip(`${p.shortDescription?.en ?? ''} ${p.description?.en ?? ''}`.trim() || `${name} printing from ${SITE_NAME}.`);
   const home = homeOf(p.category?.slug);
-  const homeName = { '/products': 'Everyday printing', '/institutions': 'School & College', '/business-printing': 'Business Works', '/wedding-cards': 'Wedding & Invitations' }[home];
+  const homeName = { '/products': 'products', '/institutions': 'for institutions' }[home];
   const tiers = priceBook(p)?.enabled ? priceBook(p).tiers : [];
   const url = `${SITE_URL}/products/${p.slug}`;
   const ps = prices(p);

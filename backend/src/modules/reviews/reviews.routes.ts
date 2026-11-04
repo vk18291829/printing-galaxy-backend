@@ -2,18 +2,20 @@ import { Router } from 'express';
 import { z } from 'zod';
 import { ApiError } from '@/common/errors';
 import { authenticate, getAuth, optionalAuth } from '@/middleware/auth';
+import { objectId } from '@/common/validation';
 import { validate } from '@/middleware/validate';
 import { ProductModel } from '@/modules/catalog/product.model';
 import { InstitutionModel } from '@/modules/institutions/institution.model';
 import { OrderModel } from '@/modules/orders/order.model';
+import { FileModel } from '@/modules/uploads/file.model';
 import { UserModel } from '@/modules/users/user.model';
 import { notifyStaff } from '@/modules/push/push.service';
-import { ReviewModel } from './review.model';
+import { MAX_REVIEW_PHOTOS, ReviewModel } from './review.model';
 import { ratingSummary, refreshProductRating } from './review.service';
 
 export const reviewsRouter = Router();
 
-const PUBLIC_FIELDS = 'authorName rating title comment verifiedPurchase reply createdAt updatedAt';
+const PUBLIC_FIELDS = 'authorName rating title comment photos verifiedPurchase reply createdAt updatedAt';
 
 async function findProduct(slug: string) {
   const product = await ProductModel.findOne({ slug, isActive: true }).select('_id').lean();
@@ -36,6 +38,8 @@ const reviewInput = z.object({
   rating: z.coerce.number().int().min(1).max(5),
   title: z.string().trim().max(120).optional().default(''),
   comment: z.string().trim().max(2000).optional().default(''),
+  /** The review's photos, in order: finished `review` uploads of the author's. Omitted keeps them as they are. */
+  photoFileIds: z.array(objectId).max(MAX_REVIEW_PHOTOS).optional(),
 });
 
 reviewsRouter.post('/products/:slug/reviews', authenticate, validate({ body: reviewInput }), async (req, res) => {
@@ -58,15 +62,40 @@ reviewsRouter.post('/products/:slug/reviews', authenticate, validate({ body: rev
     }),
   );
 
-  const body = req.body as z.infer<typeof reviewInput>;
+  const { photoFileIds, ...body } = req.body as z.infer<typeof reviewInput>;
+  // Photos: only finished review uploads this author made, never an arbitrary address.
+  let photos: { file: unknown; url: string }[] | undefined;
+  if (photoFileIds) {
+    const ids = [...new Set(photoFileIds)];
+    const files = await FileModel.find({ _id: { $in: ids }, purpose: 'review', status: 'uploaded', 'owner.id': auth.id, 'owner.kind': auth.kind })
+      .select('_id publicUrl')
+      .lean();
+    if (files.length !== ids.length || files.some((f) => !f.publicUrl)) throw ApiError.badRequest('A photo could not be found. Please add it again.');
+    photos = ids.map((id) => {
+      const f = files.find((x) => String(x._id) === id)!;
+      return { file: f._id, url: f.publicUrl! };
+    });
+  }
+  const previous = photos
+    ? ((await ReviewModel.findOne({ product: product._id, 'author.id': auth.id }).select('photos').lean())?.photos ?? [])
+    : [];
+
   const review = await ReviewModel.findOneAndUpdate(
     { product: product._id, 'author.id': auth.id },
     {
-      $set: { ...body, authorName, verifiedPurchase, status: 'pending', author: { id: auth.id, kind: auth.kind } },
+      $set: { ...body, ...(photos ? { photos } : {}), authorName, verifiedPurchase, status: 'pending', author: { id: auth.id, kind: auth.kind } },
       $setOnInsert: { product: product._id },
     },
     { upsert: true, new: true, runValidators: true },
   );
+  if (photos) {
+    const kept = photos.map((p) => String(p.file));
+    const dropped = previous.map((p) => p.file).filter((id) => !kept.includes(String(id)));
+    await Promise.all([
+      FileModel.updateMany({ _id: { $in: kept } }, { $set: { attachedAt: new Date() } }),
+      dropped.length && FileModel.updateMany({ _id: { $in: dropped } }, { $set: { deleteAfter: new Date() }, $unset: { attachedAt: 1 } }),
+    ]);
+  }
   // An edited review is hidden again until re-approved.
   await refreshProductRating(product._id);
   void notifyStaff({

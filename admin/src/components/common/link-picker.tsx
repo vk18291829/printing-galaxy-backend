@@ -13,8 +13,8 @@ export const WEBSITE_URL = import.meta.env.VITE_WEBSITE_URL ?? 'http://localhost
 const PAGES = [
   { path: '/', label: 'Home' },
   { path: '/products', label: 'All products' },
-  { path: '/wedding-cards', label: 'Wedding cards' },
-  { path: '/business-printing', label: 'Business printing' },
+  { path: '/products?category=wedding-invitations', label: 'Wedding & invitations' },
+  { path: '/products?category=business-works', label: 'Business works' },
   { path: '/institutions', label: 'For schools & institutions' },
   { path: '/track', label: 'Track an order' },
   { path: '/contact', label: 'Contact us' },

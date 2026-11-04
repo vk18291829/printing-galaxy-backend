@@ -3,12 +3,13 @@ import {
   IconLayoutDashboard,
   IconLogout,
   IconPackage,
+  IconSchool,
   IconShoppingBag,
   IconUser,
   IconUsers,
   IconUserCircle,
 } from '@tabler/icons-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Link, useLocation, useNavigate } from 'react-router';
 import { confirmAction } from '@/components/common/confirm-dialog';
@@ -34,16 +35,16 @@ import { cn } from '@/lib/utils';
 
 type NavItem = { to: string; key: string };
 
+/** Two sections: everything anyone can order, and the institution range (bulk, institution prices). */
 const NAV: NavItem[] = [
   { to: '/products', key: 'nav.products' },
   { to: '/institutions', key: 'nav.schoolSolutions' },
-  { to: '/business-printing', key: 'nav.businessPrinting' },
-  { to: '/wedding-cards', key: 'nav.weddingCards' },
+  { to: '/contact', key: 'nav.contact' },
 ];
 
 /**
  * Lit for the page itself and anything below it. A product page lights the section its product
- * belongs to (a school ID card under School & College, a visiting card under Business Works).
+ * belongs to (a school ID card under For Institutions, anything else under Products).
  */
 function useIsNavActive() {
   const { pathname } = useLocation();
@@ -170,10 +171,19 @@ export function SiteHeader() {
     window.addEventListener('scroll', onScroll, { passive: true });
     return () => window.removeEventListener('scroll', onScroll);
   }, []);
-  const sections = [...NAV, { to: '/contact', key: 'nav.contact' }];
+  // Its height (taller on phones, with the section pills) as --header-h, so sticky bars sit right under it.
+  const headerRef = useRef<HTMLElement>(null);
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const observer = new ResizeObserver(() => document.documentElement.style.setProperty('--header-h', `${el.offsetHeight}px`));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <header
+      ref={headerRef}
       className={cn(
         // The border is always there (transparent at the top), so showing it on scroll never moves the page.
         'sticky top-0 z-40 border-b border-transparent bg-background/85 backdrop-blur-xl transition-colors duration-300 supports-[backdrop-filter]:bg-background/75',
@@ -204,6 +214,15 @@ export function SiteHeader() {
 
         <div className="ml-auto flex items-center gap-1">
           <InstallAppButton variant="pill" className="mr-1 lg:hidden" />
+          {/* Phones and tablets have no section menu: For Institutions stays one tap away here. */}
+          {principal?.kind !== 'institution' && (
+            <Button variant="ghost" size="sm" className="h-9 px-2.5 lg:hidden" asChild>
+              <Link to="/institutions" aria-label={t('nav.schoolSolutions')}>
+                <IconSchool className="size-[19px]" />
+                <span className="hidden sm:inline">{t('nav.schoolSolutions')}</span>
+              </Link>
+            </Button>
+          )}
           <UpdatesButton />
           {principal?.kind !== 'institution' && <CartButton />}
           {principal?.kind === 'institution' && (
@@ -219,27 +238,6 @@ export function SiteHeader() {
         </div>
       </div>
 
-      {/* Phones and tablets: every section one swipe away, no hidden menu. */}
-      <nav className="lg:hidden" aria-label={t('nav.menu')}>
-        <div className="scrollbar-none container-page flex gap-2 overflow-x-auto pb-3 [mask-image:linear-gradient(to_right,#000_calc(100%-2rem),transparent)]">
-          {sections.map((item) => {
-            const on = isActive(item);
-            return (
-              <Link
-                key={item.to}
-                to={item.to}
-                aria-current={on ? 'page' : undefined}
-                className={cn(
-                  'shrink-0 rounded-full px-4 py-2 text-[13px] font-semibold whitespace-nowrap transition-colors',
-                  on ? 'bg-primary text-primary-foreground' : 'bg-card text-foreground/75 shadow-card',
-                )}
-              >
-                {t(item.key)}
-              </Link>
-            );
-          })}
-        </div>
-      </nav>
     </header>
   );
 }

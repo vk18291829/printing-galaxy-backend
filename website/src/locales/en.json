@@ -49,7 +49,7 @@
     "chooseLanguage": "Choose language",
     "home": "Home",
     "products": "Products",
-    "institutions": "Schools & Colleges",
+    "institutions": "For Institutions",
     "contact": "Contact",
     "cart": "Cart",
     "account": "Account",
@@ -71,7 +71,7 @@
     "quote": "Get a quote",
     "search": "Search products",
     "searchPlaceholder": "Search visiting cards, ID cards…",
-    "schoolSolutions": "School & College Solutions",
+    "schoolSolutions": "For Institutions",
     "businessPrinting": "Business Works",
     "weddingCards": "Wedding & Invitations",
     "students": "Students & staff",
@@ -966,6 +966,16 @@
     "shopReply": "Reply from Printing Galaxy",
     "empty": "No reviews yet",
     "emptyHint": "Ordered this before? Tell others how it turned out.",
+    "photos": "Photos",
+    "addPhoto": "Add photo",
+    "photosHint": "Show how it turned out: up to {{count}} photos.",
+    "photosMax": "You can add up to {{count}} photos.",
+    "photoInvalid": "Choose a JPG, PNG or WebP photo.",
+    "photoFailed": "That photo could not be uploaded. Please try again.",
+    "photosUploading": "Wait for the photos to finish uploading.",
+    "viewPhoto": "View photo {{n}}",
+    "prevPhoto": "Previous photo",
+    "nextPhoto": "Next photo",
     "status": {
       "pending": "Awaiting approval",
       "rejected": "Not published",
@@ -1519,5 +1529,12 @@
     "updatedDesc": "Printing Galaxy was updated while this page was open. Reload to continue.",
     "reload": "Reload",
     "home": "Home page"
+  },
+  "search": {
+    "title": "Search",
+    "placeholder": "Search PVC cards, visiting cards, invitations…",
+    "recommended": "Popular by category",
+    "noResults": "Nothing matches “{{q}}”",
+    "noResultsHint": "Try a shorter or different word, like “card” or “print”."
   }
 }

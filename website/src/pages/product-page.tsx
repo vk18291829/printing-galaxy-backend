@@ -30,7 +30,6 @@ import { OptionPicker } from '@/features/catalog/components/option-picker';
 import { QuantityPrices } from '@/features/catalog/components/quantity-prices';
 import { ProductGallery } from '@/features/catalog/components/product-gallery';
 import { startingPrice } from '@/features/catalog/components/product-card';
-import { RangeRails } from '@/features/catalog/components/range-rails';
 import { RelatedProducts } from '@/features/catalog/components/related-products';
 import { useCartStore, type CartFile } from '@/features/cart/cart-store';
 import { CardCropUploader } from '@/features/crop/card-crop-uploader';
@@ -559,7 +558,6 @@ export default function ProductPage() {
         <>
           <ProductReviews slug={product.slug} />
           <RelatedProducts product={product} />
-          <RangeRails product={product} />
         </>
       )}
 

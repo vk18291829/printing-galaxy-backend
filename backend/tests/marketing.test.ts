@@ -1,6 +1,10 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ProductModel } from '@/modules/catalog/product.model';
-import { api, bearer, connectTestDb, customerToken, disconnectTestDb, institutionToken, seedBasics, staffToken } from './helpers';
+import { FileModel } from '@/modules/uploads/file.model';
+import { api, bearer, connectTestDb, customerToken, disconnectTestDb, institutionToken, seedBasics, staffToken, upload } from './helpers';
+
+// The smallest valid PNG (1×1, transparent).
+const PNG = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=', 'base64'));
 
 beforeAll(async () => {
   await connectTestDb();
@@ -46,6 +50,40 @@ describe('reviews', () => {
     await api().delete(`/api/v1/admin/reviews/${id}`).set(bearer(staff)).expect(403);
     const owner = await staffToken('owner@test.in');
     await api().delete(`/api/v1/admin/reviews/${id}`).set(bearer(owner)).expect(204);
+  });
+
+  it('attaches only the author’s own review photos and retires the ones taken off', async () => {
+    const token = await customerToken('9333344444');
+    const other = await customerToken('9333355555');
+    const url = '/api/v1/products/notes-print-bw/reviews';
+
+    // Images only, and small.
+    await api()
+      .post('/api/v1/uploads/presign')
+      .set(bearer(token))
+      .send({ fileName: 'x.pdf', mimeType: 'application/pdf', size: 1000, purpose: 'review' })
+      .expect(400);
+
+    const a = await upload(token, { name: 'a.png', mimeType: 'image/png', bytes: PNG, purpose: 'review' });
+    const b = await upload(token, { name: 'b.png', mimeType: 'image/png', bytes: PNG, purpose: 'review' });
+    const saved = await api().post(url).set(bearer(token)).send({ rating: 5, photoFileIds: [a._id, b._id] }).expect(201);
+    expect(saved.body.photos).toHaveLength(2);
+    expect(saved.body.photos[0].url).toBeTruthy();
+    expect((await FileModel.findById(a._id))?.attachedAt).toBeTruthy();
+
+    // Someone else's upload, or one made for an order, cannot be attached.
+    const theirs = await upload(other, { name: 'c.png', mimeType: 'image/png', bytes: PNG, purpose: 'review' });
+    await api().post(url).set(bearer(token)).send({ rating: 5, photoFileIds: [theirs._id] }).expect(400);
+    const orderFile = await upload(token, { name: 'd.png', mimeType: 'image/png', bytes: PNG });
+    await api().post(url).set(bearer(token)).send({ rating: 5, photoFileIds: [orderFile._id] }).expect(400);
+    await api().post(url).set(bearer(token)).send({ rating: 5, photoFileIds: Array(6).fill(a._id) }).expect(422);
+
+    // Editing without photoFileIds keeps them; sending a shorter list retires the dropped one.
+    const kept = await api().post(url).set(bearer(token)).send({ rating: 4 }).expect(201);
+    expect(kept.body.photos).toHaveLength(2);
+    const trimmed = await api().post(url).set(bearer(token)).send({ rating: 4, photoFileIds: [b._id] }).expect(201);
+    expect(trimmed.body.photos.map((p: { file: string }) => p.file)).toEqual([b._id]);
+    expect((await FileModel.findById(a._id))?.deleteAfter).toBeTruthy();
   });
 
   it('lets institutions review but not staff', async () => {

@@ -109,6 +109,15 @@ function ReviewCard({ review }: { review: AdminReview }) {
             ) : (
               <p className="text-sm text-muted-foreground italic">Rating only, no comment.</p>
             )}
+            {!!review.photos?.length && (
+              <div className="flex flex-wrap gap-2">
+                {review.photos.map((p, i) => (
+                  <a key={p.file} href={p.url} target="_blank" rel="noreferrer" className="size-16 overflow-hidden rounded-lg border bg-muted hover:opacity-85" aria-label={`Open photo ${i + 1}`}>
+                    <img src={p.url} alt="" loading="lazy" className="size-full object-cover" />
+                  </a>
+                ))}
+              </div>
+            )}
             <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground">
               <span className="font-medium text-foreground">{review.authorName}</span>
               <Badge variant="outline" className="h-5 px-1.5 text-[11px]">

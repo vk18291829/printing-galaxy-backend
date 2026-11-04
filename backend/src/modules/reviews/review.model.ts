@@ -1,5 +1,8 @@
 import { Schema, model, type InferSchemaType } from 'mongoose';
 
+/** Photos one review can carry. */
+export const MAX_REVIEW_PHOTOS = 5;
+
 export const REVIEW_STATUSES = ['pending', 'approved', 'rejected'] as const;
 export type ReviewStatus = (typeof REVIEW_STATUSES)[number];
 
@@ -21,6 +24,11 @@ const reviewSchema = new Schema(
     verifiedPurchase: { type: Boolean, default: false },
     /** Picked by staff for the home page testimonials. */
     featured: { type: Boolean, default: false, index: true },
+    /** Customer photos: a finished `review` upload of the author's and its public address. */
+    photos: {
+      type: [{ file: { type: Schema.Types.ObjectId, ref: 'FileObject', required: true }, url: { type: String, required: true }, _id: false }],
+      default: [],
+    },
     reply: {
       text: { type: String, trim: true, maxlength: 1000 },
       at: Date,

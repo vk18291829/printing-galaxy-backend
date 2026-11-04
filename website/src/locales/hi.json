@@ -49,7 +49,7 @@
     "chooseLanguage": "भाषा चुनें",
     "home": "होम",
     "products": "प्रोडक्ट",
-    "institutions": "स्कूल और कॉलेज",
+    "institutions": "संस्थानों के लिए",
     "contact": "संपर्क",
     "cart": "कार्ट",
     "account": "अकाउंट",
@@ -71,7 +71,7 @@
     "quote": "कोटेशन लें",
     "search": "प्रोडक्ट खोजें",
     "searchPlaceholder": "विज़िटिंग कार्ड, आईडी कार्ड खोजें…",
-    "schoolSolutions": "स्कूल और कॉलेज सॉल्यूशंस",
+    "schoolSolutions": "संस्थानों के लिए",
     "businessPrinting": "बिज़नेस वर्क्स",
     "weddingCards": "शादी और निमंत्रण",
     "students": "छात्र और स्टाफ़",
@@ -966,6 +966,16 @@
     "shopReply": "Printing Galaxy का जवाब",
     "empty": "अभी कोई रिव्यू नहीं",
     "emptyHint": "पहले ऑर्डर किया है? दूसरों को बताएँ कैसा रहा।",
+    "photos": "फ़ोटो",
+    "addPhoto": "फ़ोटो जोड़ें",
+    "photosHint": "दिखाएँ कि कैसा बना: ज़्यादा से ज़्यादा {{count}} फ़ोटो।",
+    "photosMax": "आप ज़्यादा से ज़्यादा {{count}} फ़ोटो जोड़ सकते हैं।",
+    "photoInvalid": "JPG, PNG या WebP फ़ोटो चुनें।",
+    "photoFailed": "यह फ़ोटो अपलोड नहीं हो सकी। फिर से कोशिश करें।",
+    "photosUploading": "फ़ोटो अपलोड होने तक रुकें।",
+    "viewPhoto": "फ़ोटो {{n}} देखें",
+    "prevPhoto": "पिछली फ़ोटो",
+    "nextPhoto": "अगली फ़ोटो",
     "status": {
       "pending": "मंज़ूरी बाकी",
       "rejected": "प्रकाशित नहीं",
@@ -1519,5 +1529,12 @@
     "updatedDesc": "यह पेज खुला रहते हुए Printing Galaxy अपडेट हो गया। जारी रखने के लिए रीलोड करें।",
     "reload": "रीलोड करें",
     "home": "होम पेज"
+  },
+  "search": {
+    "title": "खोजें",
+    "placeholder": "पीवीसी कार्ड, विज़िटिंग कार्ड, निमंत्रण खोजें…",
+    "recommended": "कैटेगरी के अनुसार लोकप्रिय",
+    "noResults": "“{{q}}” से कुछ नहीं मिला",
+    "noResultsHint": "छोटा या अलग शब्द आज़माएँ, जैसे “कार्ड” या “प्रिंट”।"
   }
 }

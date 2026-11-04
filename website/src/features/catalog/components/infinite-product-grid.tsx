@@ -9,7 +9,8 @@ import { useInView } from '@/hooks/use-in-view';
 import { cn } from '@/lib/utils';
 import { ProductCard } from './product-card';
 
-export const PRODUCT_GRID = 'grid grid-cols-1 gap-4 min-[480px]:grid-cols-2 md:grid-cols-3 xl:grid-cols-4';
+// Two across even on phones, like any shopping app: more products per screen, less scrolling.
+export const PRODUCT_GRID = 'grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4';
 
 /**
  * Product grid that loads the next page as the visitor nears the bottom. A "Load more" button

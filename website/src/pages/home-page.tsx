@@ -26,7 +26,7 @@ import { Input } from '@/components/ui/input';
 import { Skeleton } from '@/components/ui/skeleton';
 import { useProducts } from '@/features/catalog/api';
 import { Highlights, HOME_HIDDEN_CATEGORY } from '@/features/catalog/components/home-showcase';
-import { BUSINESS_CATEGORIES, NOT_INDIVIDUAL, WEDDING_CATEGORIES } from '@/features/catalog/sections';
+import { BUSINESS_CATEGORIES, WEDDING_CATEGORIES } from '@/features/catalog/sections';
 import { useBanners } from '@/features/marketing/api';
 import { HeroCarousel } from '@/features/marketing/hero-carousel';
 import { useReviewHighlights } from '@/features/reviews/api';
@@ -183,10 +183,10 @@ function ExploreServices() {
   const photo = (list: Product[] | undefined, pick: (p: Product) => boolean = () => true) =>
     list?.find((p) => pick(p) && p.images.length > 0)?.images[0];
   const tiles = [
-    { to: '/products', title: t('home.exploreIndividual'), desc: t('home.exploreIndividualDesc'), icon: IconFileText, tint: 'border-[#c4eafc] bg-[#e9f7fe]', img: photo(retail, (p) => !NOT_INDIVIDUAL.includes(p.category.slug)) },
+    { to: '/products', title: t('home.exploreIndividual'), desc: t('home.exploreIndividualDesc'), icon: IconFileText, tint: 'border-[#c4eafc] bg-[#e9f7fe]', img: photo(retail, (p) => ![...BUSINESS_CATEGORIES, ...WEDDING_CATEGORIES].includes(p.category.slug)) },
     { to: '/institutions', title: t('home.exploreSchool'), desc: t('home.exploreSchoolDesc'), icon: IconSchool, tint: 'border-[#d2ddef] bg-[#edf2fa]', img: photo(school) },
-    { to: '/business-printing', title: t('home.exploreBusiness'), desc: t('home.exploreBusinessDesc'), icon: IconBriefcase, tint: 'border-[#fde0ad] bg-[#fff5e4]', img: photo(retail, (p) => BUSINESS_CATEGORIES.includes(p.category.slug)) },
-    { to: '/wedding-cards', title: t('home.exploreWedding'), desc: t('home.exploreWeddingDesc'), icon: IconHeart, tint: 'border-[#fcd0e2] bg-[#feedf4]', img: photo(wedding) },
+    { to: `/products?category=${BUSINESS_CATEGORIES[0]}`, title: t('home.exploreBusiness'), desc: t('home.exploreBusinessDesc'), icon: IconBriefcase, tint: 'border-[#fde0ad] bg-[#fff5e4]', img: photo(retail, (p) => BUSINESS_CATEGORIES.includes(p.category.slug)) },
+    { to: `/products?category=${WEDDING_CATEGORIES[0]}`, title: t('home.exploreWedding'), desc: t('home.exploreWeddingDesc'), icon: IconHeart, tint: 'border-[#fcd0e2] bg-[#feedf4]', img: photo(wedding) },
   ];
 
   return (
@@ -420,7 +420,7 @@ function InstitutionCta() {
             </Link>
           </Button>
           <Button variant="outline" className="bg-card" asChild>
-            <Link to="/business-printing">
+            <Link to={`/products?category=${BUSINESS_CATEGORIES[0]}`}>
               <IconBriefcase /> {t('home.ctaBusiness')}
             </Link>
           </Button>

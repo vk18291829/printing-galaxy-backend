@@ -312,12 +312,19 @@ export interface Banner {
 
 export type BannerGroups = Record<BannerKind, Banner[]>;
 
+export interface ReviewPhoto {
+  /** The upload's id, sent back when the review is edited. */
+  file: string;
+  url: string;
+}
+
 export interface Review {
   _id: string;
   authorName: string;
   rating: number;
   title?: string;
   comment?: string;
+  photos?: ReviewPhoto[];
   verifiedPurchase: boolean;
   reply?: { text?: string; at?: string };
   status?: 'pending' | 'approved' | 'rejected';

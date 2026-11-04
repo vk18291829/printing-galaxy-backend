@@ -36,7 +36,7 @@ export const STARTER_BANNERS = [
     sortOrder: 3,
   },
   { kind: 'promo', title: L('PVC cards', 'PVC कार्ड'), subtitle: L('Aadhaar, PAN & ID cards', 'आधार, पैन और ID कार्ड'), ctaLabel: L('Explore', 'देखें'), link: '/products?category=pvc-cards', theme: 'blue', badge: 'Popular', sortOrder: 1 },
-  { kind: 'promo', title: L('Business essentials', 'बिज़नेस ज़रूरतें'), subtitle: L('Visiting cards, stickers & hand bills', 'विज़िटिंग कार्ड, स्टिकर और हैंड बिल'), ctaLabel: L('Explore', 'देखें'), link: '/business-printing', theme: 'sunset', sortOrder: 2 },
+  { kind: 'promo', title: L('Business essentials', 'बिज़नेस ज़रूरतें'), subtitle: L('Visiting cards, stickers & hand bills', 'विज़िटिंग कार्ड, स्टिकर और हैंड बिल'), ctaLabel: L('Explore', 'देखें'), link: '/products?category=business-works', theme: 'sunset', sortOrder: 2 },
   { kind: 'promo', title: L('School supplies', 'स्कूल सामग्री'), subtitle: L('Medals, ties, belts & shields', 'मेडल, टाई, बेल्ट और शील्ड'), ctaLabel: L('Explore', 'देखें'), link: '/institutions', theme: 'mint', sortOrder: 3 },
 ];
 

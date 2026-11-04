@@ -25,7 +25,8 @@ export function MainLayout() {
     <div className={cn('flex min-h-dvh flex-col', tabs && 'pb-[calc(4rem+env(safe-area-inset-bottom))] lg:pb-0')}>
       <ScrollToTop />
       <OfflineBanner />
-      <TopBar />
+      {/* Offers and announcements are marketing: home page only. */}
+      {pathname === '/' && <TopBar />}
       <SiteHeader />
       {/* Each screen fades up gently as it opens. */}
       <main key={pathname} className="page-enter flex-1">

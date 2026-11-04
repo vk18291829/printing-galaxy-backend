@@ -63,8 +63,8 @@ export function SiteFooter() {
           <div className="lg:col-span-2">
             <LinkGroup title={t('footer.shop')}>
               <li><Link to="/products">{t('footer.allProducts')}</Link></li>
-              <li><Link to="/business-printing">{t('nav.businessPrinting')}</Link></li>
-              <li><Link to="/wedding-cards">{t('nav.weddingCards')}</Link></li>
+              <li><Link to="/products?category=business-works">{t('nav.businessPrinting')}</Link></li>
+              <li><Link to="/products?category=wedding-invitations">{t('nav.weddingCards')}</Link></li>
               <li><Link to="/institutions">{t('nav.schoolSolutions')}</Link></li>
             </LinkGroup>
           </div>

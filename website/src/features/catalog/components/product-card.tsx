@@ -92,21 +92,22 @@ export function ProductCard({ product, section }: { product: Product; index?: nu
         {!forSchools && (
           // How long printing takes, worded so it reads on its own: "Ready in 2 days".
           <span
-            className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 rounded-full bg-card/95 px-2.5 py-1 text-[11px] font-semibold text-brand-navy ring-1 ring-border backdrop-blur"
+            className="absolute top-2 left-2 inline-flex items-center gap-1 rounded-full bg-card/95 px-2 py-0.5 text-[10px] sm:top-2.5 sm:left-2.5 sm:px-2.5 sm:py-1 sm:text-[11px] font-semibold text-brand-navy ring-1 ring-border backdrop-blur"
             title={t('product.turnaroundHint')}
           >
-            <IconClock className="size-3.5 text-primary" />
+            <IconClock className="size-3 text-primary sm:size-3.5" />
             {product.leadTimeDays === 0 ? t('products.readySameDay') : t('products.readyIn', { count: product.leadTimeDays })}
           </span>
         )}
       </div>
 
-      <div className="flex flex-1 flex-col p-3.5 sm:p-4">
-        <h3 className="line-clamp-1 text-[15px] leading-snug font-bold text-foreground sm:text-base">{l(product.name)}</h3>
-        <p className="mt-0.5 line-clamp-1 text-[13px] text-muted-foreground">{l(product.shortDescription)}</p>
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <h3 className="line-clamp-2 text-sm leading-snug font-bold text-foreground sm:line-clamp-1 sm:text-base">{l(product.name)}</h3>
+        {/* Phones: two cards across leave room for the name and price only. */}
+        <p className="mt-0.5 line-clamp-1 hidden text-[13px] text-muted-foreground sm:block">{l(product.shortDescription)}</p>
         {product.rating && product.rating.count > 0 && <RatingChip average={product.rating.average} count={product.rating.count} className="mt-1.5" />}
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-3">
+        <div className="mt-auto flex items-end justify-between gap-3 pt-2 sm:pt-3">
           {showcase ? (
             <p className="inline-flex w-fit items-center gap-1.5 rounded-full bg-secondary px-2.5 py-1 text-xs font-semibold text-primary">
               <IconSchool className="size-3.5" /> {t('products.forSchools')}
@@ -115,8 +116,8 @@ export function ProductCard({ product, section }: { product: Product; index?: nu
             <div className="min-w-0">
               {price !== null ? (
                 <p className="flex flex-wrap items-baseline gap-x-1">
-                  <span className="text-xs text-muted-foreground">{t('products.startingAt')}</span>
-                  <span className="text-lg font-extrabold text-foreground tabular-nums">{formatINR(price)}</span>
+                  <span className="hidden text-xs text-muted-foreground sm:inline">{t('products.startingAt')}</span>
+                  <span className="text-base font-extrabold text-foreground tabular-nums sm:text-lg">{formatINR(price)}</span>
                   <span className="text-xs text-muted-foreground">/ {unit}</span>
                 </p>
               ) : (
@@ -130,7 +131,7 @@ export function ProductCard({ product, section }: { product: Product; index?: nu
           {/* The whole card opens the product; this only shows that it does. */}
           <span
             aria-hidden
-            className="grid size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary transition-colors duration-200 group-hover:bg-primary group-hover:text-primary-foreground"
+            className="hidden size-9 shrink-0 place-items-center rounded-full bg-secondary text-primary transition-colors sm:grid duration-200 group-hover:bg-primary group-hover:text-primary-foreground"
           >
             <IconArrowRight className="size-4" />
           </span>

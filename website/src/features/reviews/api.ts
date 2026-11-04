@@ -16,7 +16,7 @@ export function useProductReviews(slug: string) {
 export function useSubmitReview(slug: string) {
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: (input: { rating: number; title: string; comment: string }) => api.post(`/products/${slug}/reviews`, input),
+    mutationFn: (input: { rating: number; title: string; comment: string; photoFileIds: string[] }) => api.post(`/products/${slug}/reviews`, input),
     onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['reviews', slug] }),
   });
 }

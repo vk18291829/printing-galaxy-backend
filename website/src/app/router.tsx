@@ -8,9 +8,8 @@ import { RouteError } from '@/lib/stale-build';
 
 const ProductsPage = lazy(() => import('@/pages/products-page'));
 const ProductPage = lazy(() => import('@/pages/product-page'));
+const SearchPage = lazy(() => import('@/pages/search-page'));
 const InstitutionsPage = lazy(() => import('@/pages/institutions-page'));
-const BusinessPrintingPage = lazy(() => import('@/pages/business-printing-page'));
-const WeddingCardsPage = lazy(() => import('@/pages/wedding-cards-page'));
 const ContactPage = lazy(() => import('@/pages/contact-page'));
 const LoginPage = lazy(() => import('@/pages/auth/login-page'));
 const InstitutionRegisterPage = lazy(() => import('@/pages/auth/institution-register-page'));
@@ -40,11 +39,13 @@ const routes: RouteObject[] = [
       { index: true, element: <HomePage /> },
       { path: 'products', element: page(<ProductsPage />) },
       { path: 'products/:slug', element: page(<ProductPage />) },
+      { path: 'search', element: page(<SearchPage />) },
       // Prices now live on each product as quantity offers; keep old links working.
       { path: 'pricing', element: <Navigate to="/products" replace /> },
       { path: 'institutions', element: page(<InstitutionsPage />) },
-      { path: 'business-printing', element: page(<BusinessPrintingPage />) },
-      { path: 'wedding-cards', element: page(<WeddingCardsPage />) },
+      // Business and wedding printing are now rows of the Products page; keep old links working.
+      { path: 'business-printing', element: <Navigate to="/products?category=business-works" replace /> },
+      { path: 'wedding-cards', element: <Navigate to="/products?category=wedding-invitations" replace /> },
       { path: 'contact', element: page(<ContactPage />) },
       { path: 'track', element: page(<TrackPage />) },
       { path: 'unsubscribe', element: page(<UnsubscribePage />) },

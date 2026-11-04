@@ -1,7 +1,7 @@
-import { IconBell, IconBuilding, IconChevronRight, IconLanguage, IconMail, IconMapPin, IconPackage, IconPhone, IconUser } from '@tabler/icons-react';
+import { IconBell, IconBuilding, IconChevronRight, IconLanguage, IconLogout, IconMail, IconMapPin, IconPackage, IconPhone, IconUser } from '@tabler/icons-react';
 import { useState, type FormEvent, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { confirmAction } from '@/components/common/confirm-dialog';
 import { PrefixedInput } from '@/components/common/prefixed-input';
@@ -11,7 +11,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Switch } from '@/components/ui/switch';
 import { AvatarPicker, UserAvatar } from '@/features/account/avatar';
-import { useUpdateAccount } from '@/features/auth/api';
+import { useLogout, useUpdateAccount } from '@/features/auth/api';
 import { useAuthStore } from '@/features/auth/auth-store';
 import { usePublicSettings } from '@/features/settings/api';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -398,6 +398,30 @@ function InstitutionProfile({ institution }: { institution: Institution }) {
   );
 }
 
+/** Phones have no account menu in the header, so sign out lives at the end of the profile. */
+function SignOutButton() {
+  const { t } = useTranslation();
+  const navigate = useNavigate();
+  const logout = useLogout();
+  return (
+    <Button
+      variant="danger"
+      size="lg"
+      className="mt-6 w-full sm:hidden"
+      disabled={logout.isPending}
+      onClick={() =>
+        void confirmAction({
+          title: t('confirm.signOutTitle'),
+          description: t('confirm.signOutDesc'),
+          confirmLabel: t('common.signOut'),
+        }).then((ok) => ok && logout.mutate(undefined, { onSettled: () => navigate('/') }))
+      }
+    >
+      <IconLogout /> {t('common.signOut')}
+    </Button>
+  );
+}
+
 export default function ProfilePage() {
   const { t } = useTranslation();
   useDocumentTitle(t('account.profile'));
@@ -406,6 +430,7 @@ export default function ProfilePage() {
   return (
     <div className="container-page max-w-6xl py-8 sm:py-10">
       {principal.kind === 'user' ? <UserProfile user={principal.user} /> : <InstitutionProfile institution={principal.institution} />}
+      <SignOutButton />
     </div>
   );
 }

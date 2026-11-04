@@ -12,6 +12,8 @@ export interface AdminReview {
   rating: number;
   title?: string;
   comment?: string;
+  /** Customer photos (public images). */
+  photos?: { file: string; url: string }[];
   status: ReviewStatus;
   verifiedPurchase: boolean;
   featured: boolean;

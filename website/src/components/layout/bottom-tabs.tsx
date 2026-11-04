@@ -1,9 +1,8 @@
-import { IconHome, IconLayoutDashboard, IconLayoutGrid, IconPackage, IconShoppingBag, IconUser, IconUsers } from '@tabler/icons-react';
+import { IconHome, IconLayoutDashboard, IconLayoutGrid, IconPackage, IconSearch, IconUser, IconUsers } from '@tabler/icons-react';
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { NavLink, useLocation } from 'react-router';
 import { useAuthStore } from '@/features/auth/auth-store';
-import { useCartCount } from '@/features/cart/cart-store';
 import { cn } from '@/lib/utils';
 
 /** Screens with their own bottom action bar (price + add / order buttons). */
@@ -43,12 +42,11 @@ function Tab({ to, icon, label, end, badge }: { to: string; icon: ReactNode; lab
 
 /**
  * Phone tab bar, like an app: the places people go most. Schools get their dashboard and student
- * list; individuals get products, cart and orders.
+ * list; individuals get products, search and orders.
  */
 export function BottomTabs() {
   const { t } = useTranslation();
   const principal = useAuthStore((s) => s.principal);
-  const cartCount = useCartCount();
   const visible = useBottomTabsVisible();
   if (!visible) return null;
   const isInstitution = principal?.kind === 'institution';
@@ -68,7 +66,8 @@ export function BottomTabs() {
         ) : (
           <>
             <Tab to="/products" icon={<IconLayoutGrid />} label={t('nav.products')} />
-            <Tab to="/cart" icon={<IconShoppingBag />} label={t('nav.cart')} badge={cartCount} />
+            {/* Cart is already in the header, so this slot is search. */}
+            <Tab to="/search" icon={<IconSearch />} label={t('common.search')} />
           </>
         )}
         <Tab to="/account/orders" icon={<IconPackage />} label={t('nav.myOrdersShort')} />

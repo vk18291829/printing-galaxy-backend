@@ -7,6 +7,7 @@ import { requirePermission } from '@/middleware/auth';
 import { validate } from '@/middleware/validate';
 import { audit } from '@/modules/audit/audit.model';
 import { ProductModel } from '@/modules/catalog/product.model';
+import { FileModel } from '@/modules/uploads/file.model';
 import { REVIEW_STATUSES, ReviewModel, type Review } from './review.model';
 import { refreshProductRating } from './review.service';
 
@@ -80,6 +81,10 @@ adminReviewsRouter.delete('/:id', requirePermission('reviews'), validate({ param
   const review = await ReviewModel.findByIdAndDelete(req.params.id);
   if (!review) throw ApiError.notFound('Review');
   await refreshProductRating(review.product);
+  // Its photos go with it (the retention job removes them from storage).
+  if (review.photos.length) {
+    await FileModel.updateMany({ _id: { $in: review.photos.map((p) => p.file) } }, { $set: { deleteAfter: new Date() }, $unset: { attachedAt: 1 } });
+  }
   audit(req, { action: 'review.delete', entity: 'Review', entityId: review._id, summary: `${review.rating}★ by ${review.authorName}` });
   res.status(204).end();
 });

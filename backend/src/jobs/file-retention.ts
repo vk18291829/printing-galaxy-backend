@@ -21,6 +21,8 @@ export async function runFileRetention() {
       { attachedAt: { $exists: false }, purpose: 'roster', createdAt: { $lte: new Date(now.getTime() - 48 * HOUR) } },
       // Profile photos that were uploaded but never saved to the profile.
       { attachedAt: { $exists: false }, purpose: 'avatar', createdAt: { $lte: new Date(now.getTime() - 48 * HOUR) } },
+      // Review photos that were uploaded but never sent with a review.
+      { attachedAt: { $exists: false }, purpose: 'review', createdAt: { $lte: new Date(now.getTime() - 48 * HOUR) } },
     ],
   }).limit(500);
 
