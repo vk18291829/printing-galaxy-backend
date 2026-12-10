@@ -70,6 +70,8 @@ async function run() {
   }
 
   console.log(`Database: ${dbName}${isProd ? ' (PRODUCTION)' : ''}`);
+  if (apply && value('confirm') !== dbName) throw new Error(`Nothing deleted. The database is "${dbName}": confirm with --confirm=${dbName}`);
+  if (apply && isProd && !flag('production')) throw new Error('Nothing deleted. NODE_ENV is production: add --production to confirm you mean the live database.');
   console.log(`\n${apply ? 'Deleting' : 'Would delete'}:`);
   for (const p of plan) console.log(`  ${p.name.padEnd(24)} ${p.count}`);
   if (!plan.length) console.log('  nothing — already clean');
@@ -80,9 +82,6 @@ async function run() {
     await disconnectDb();
     return;
   }
-  if (value('confirm') !== dbName) throw new Error(`Type the database name to confirm: --confirm=${dbName}`);
-  if (isProd && !flag('production')) throw new Error('NODE_ENV is production: add --production to confirm you mean the live database.');
-
   // Files first, while the records still say where they are.
   if (!flag('keep-files')) {
     try {

@@ -248,19 +248,6 @@ input:-webkit-autofill:focus {
   box-shadow: none;
   border: 1px solid var(--border);
 }
-/* A quick fade only. Sliding the page in made it jump on every load and sidebar click. */
-@keyframes page-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-@utility page-enter {
-  animation: page-in 150ms ease-out backwards;
-}
-
 /* Inside the admin shell only the content column scrolls. The page itself never does, so a popup
    (tooltip, dialog, select) cannot add or remove a page scrollbar and shift the whole layout. */
 html.app-shell,

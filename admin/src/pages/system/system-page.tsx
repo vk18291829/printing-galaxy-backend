@@ -384,6 +384,17 @@ export default function SystemPage() {
   const { data, error, refetch } = useSystemOverview();
   const [tab, setTab] = useState<'messages' | 'webhooks' | 'money'>('messages');
 
+  // Show the page in one go: drawing the tabs first made them jump down when the health cards
+  // and setup notes arrived above them.
+  if (!data && !error) {
+    return (
+      <div className="space-y-6">
+        <PageHeader icon={<IconActivityHeartbeat />} title="System activity" description="Is everything working? Failed messages, payment events and the server's health." />
+        <Loading />
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <PageHeader icon={<IconActivityHeartbeat />} title="System activity" description="Is everything working? Failed messages, payment events and the server's health." />

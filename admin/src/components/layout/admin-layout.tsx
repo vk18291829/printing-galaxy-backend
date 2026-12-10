@@ -518,7 +518,8 @@ export function AdminLayout() {
           </header>
 
           <main className="flex-1 px-4 pt-6 pb-28 sm:px-6 sm:pt-8 md:pb-8 lg:px-8">
-            <div key={pathname} className="page-container page-enter">
+            {/* No enter animation: fading the page in drew the text soft for a moment on every click. */}
+            <div key={pathname} className="page-container">
               <Outlet />
             </div>
           </main>
