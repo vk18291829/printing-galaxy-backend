@@ -18,7 +18,7 @@ All six pages are in English and Hindi, linked from every page footer, and liste
 Also changed:
 - **Checkout tick** now says the customer owns or has permission for every upload and that it follows the Content policy. A Content policy link sits next to Terms and Refunds.
 - **Institution sign-up** now links to the Terms and the School data terms.
-- **ID-document texts** (FAQ, footer, privacy) no longer suggest the shop makes PVC Aadhaar or PAN cards.
+- **ID-document texts** (FAQ, footer, privacy) no longer suggest the shop makes plastic Aadhaar or PAN cards.
 
 ## 2. What the software now enforces
 
@@ -39,7 +39,7 @@ The legal check of each product is set in **Admin → Products & prices → (pro
 
 | Product | What can go wrong | Law involved | How to stay safe |
 |---|---|---|---|
-| **PVC Aadhaar / PAN / voter ID cards** (being retired) | Look-alike government cards; UIDAI has warned against PVC copies made in the open market; misuse of other people's IDs | Aadhaar Act 2016; forgery under the Bharatiya Nyaya Sanhita (BNS) | Run `npm run retire-pvc -w backend` on the live database and commit the change. Do not sell these at the counter either. Photocopies of a customer's own document only |
+| **Plastic copies of Aadhaar / PAN / voter ID cards** (removed) | Look-alike government cards; UIDAI has warned against PVC copies made in the open market; misuse of other people's IDs | Aadhaar Act 2016; forgery under the Bharatiya Nyaya Sanhita (BNS) | Removed from the code and the database (`npm run remove-pvc -w backend -- --apply` on any other database). Do not make them at the counter either. Photocopies of a customer's own document only |
 | **Certificate printing** (sold to the public) | Fake marksheets, degrees, experience letters, sports or course certificates | BNS forgery sections (336–340); cheating | Print only for the organisation that issues them, with its letterhead or a request from it. Consider making it quote-only for the public, so staff see every job first |
 | **Bill book (duplicate)** | Bill books with someone else's GSTIN, used for fake GST invoices | CGST Act (fake invoices); BNS forgery | Ask for the GST registration certificate and keep a copy with the order |
 | **Hand bills, flyers, flex banners, roll-up standees, A3 posters, school pamphlets** | Election material without the printer's declaration; hate speech; illegal adverts (cures, sex determination, guaranteed returns); defamation | Representation of the People Act 1951, section 127A; BNS (promoting enmity, obscenity, defamation); Drugs and Magic Remedies Act 1954; PCPNDT Act 1994 | Election work only with the signed publisher's declaration. Print the shop's and the publisher's name on it and send the copy to the District Election Officer. Keep a register of these jobs. Staff read every flyer before printing |
@@ -75,7 +75,7 @@ Spiral notes copies, school diaries, homework booklets, medals, shields, ties an
 ## 5. Owner checklist
 
 1. Fill in the registered name, address, GSTIN and grievance officer in Admin → Settings (W1).
-2. Run `npm run retire-pvc -w backend` and `npm run legal-checks -w backend` on the live site. Stop PVC ID cards at the counter too.
+2. Run `npm run remove-pvc -w backend` (dry run), then with `-- --apply`, and `npm run legal-checks -w backend` on the live site. Never make plastic ID-card copies at the counter.
 3. Print the Content policy and pin it at the counter. Tell staff that every flyer, banner, certificate, bill book and logo job is checked against it.
 4. Keep a folder for proof copies: GST certificates for bill books, letters for certificates, publisher declarations for election work.
 5. Get each school to sign the School data terms once.

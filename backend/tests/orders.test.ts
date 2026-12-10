@@ -47,7 +47,7 @@ describe('orders', () => {
   });
 
   it('marks identity documents as sensitive', async () => {
-    const file = await upload(customer, { name: 'aadhaar.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.pvc._id) });
+    const file = await upload(customer, { name: 'aadhaar.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.idCopy._id) });
     expect(file.sensitive).toBe(true);
   });
 
@@ -99,11 +99,11 @@ describe('orders', () => {
   });
 
   it('schedules sensitive files for deletion when an order completes', async () => {
-    const file = await upload(customer, { name: 'pan.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.pvc._id) });
+    const file = await upload(customer, { name: 'pan.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.idCopy._id) });
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(customer))
-      .send({ consent: CONSENT, items: [{ productId: seed.products.pvc._id, quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.idCopy._id, quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     for (const status of ['printing', 'ready']) {
       await api().patch(`/api/v1/admin/orders/${created.body._id}/status`).set(bearer(admin)).send({ status }).expect(200);

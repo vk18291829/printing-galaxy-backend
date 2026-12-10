@@ -2,7 +2,7 @@ import { Router } from 'express';
 import { Types, type FilterQuery } from 'mongoose';
 import { z } from 'zod';
 import { buildConsent } from '@/modules/legal/consent';
-import { LEGAL_VERSION, needsStaffReview } from '@/modules/legal/legal-checks';
+import { needsStaffReview, rulesCurrent } from '@/modules/legal/legal-checks';
 import { ApiError } from '@/common/errors';
 import { idempotencyHeader } from '@/common/idempotency';
 import { escapeRegex, objectId, paginate } from '@/common/validation';
@@ -344,8 +344,9 @@ adminOrdersRouter.post(
   validate({ params: idParams, body: z.object({ note: z.string().trim().min(5, 'Write what you checked (at least 5 characters)').max(500) }) }),
   async (req, res) => {
     const order = await loadOrder(req.params.id as string);
-    const staff = await UserModel.findById(req.auth!.id, 'name email rulesVersion').lean();
-    if (staff?.rulesVersion !== LEGAL_VERSION) throw ApiError.forbidden('Read and accept the printing rules first (Legal & safety)');
+    const staff = await UserModel.findById(req.auth!.id, 'name email rulesVersion rulesAcceptedAt').lean();
+    const every = (await getSettings()).rulesReconfirm ?? 'weekly';
+    if (!staff || !rulesCurrent(staff, every)) throw ApiError.forbidden('Read and accept the printing rules first (Legal & safety)');
     if (!needsStaffReview(order.items)) throw ApiError.badRequest('This order has no items that need a content check');
     if (TERMINAL_STATUSES.includes(order.status as OrderStatus)) throw ApiError.conflict('This order is already closed');
     order.legalReview = { at: new Date(), by: staff._id, byName: staff.name || staff.email, note: req.body.note };

@@ -93,8 +93,8 @@ describe('idempotent order creation', () => {
   });
 
   it('never lets two orders claim the same uploaded file', async () => {
-    const file = await upload(customer, { name: 'aadhaar.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.pvc._id) });
-    const body = { consent: CONSENT, items: [{ productId: String(seed.products.pvc._id), quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' };
+    const file = await upload(customer, { name: 'aadhaar.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.idCopy._id) });
+    const body = { consent: CONSENT, items: [{ productId: String(seed.products.idCopy._id), quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' };
     const results = await Promise.all([1, 2, 3].map((n) => api().post('/api/v1/orders').set(bearer(customer)).set('Idempotency-Key', `file-race-000${n}`).send(body)));
     expect(results.filter((r) => r.status === 201)).toHaveLength(1);
     expect(results.filter((r) => r.status !== 201).every((r) => [409, 422].includes(r.status))).toBe(true);
@@ -135,6 +135,22 @@ describe('online payment flow', () => {
     expect(mine[0]).toMatchObject({ kind: 'order', itemCount: 1, method: 'pickup', product: { en: expect.any(String) } });
     expect(mine[0].product.en.length).toBeGreaterThan(0);
     expect(res.body.items.some((u: { orderId?: string }) => u.orderId === unpaid.body._id)).toBe(false);
+  });
+
+  it('shows how each payment was confirmed: backend check on checkout, then the webhook', async () => {
+    const res = await api().post('/api/v1/orders').set(bearer(customer)).send(pickupOrder('online', 1)).expect(201);
+    const { razorpayOrderId, paymentId } = await payOnline(res.body._id);
+    let p = await PaymentModel.findOne({ razorpayPaymentId: paymentId }).lean();
+    expect(p?.confirmations.map((c) => c.via)).toEqual(['checkout']);
+    const event = { event: 'payment.captured', payload: { payment: { entity: { id: paymentId, order_id: razorpayOrderId, amount: 8000 } } } };
+    await webhook(event, 'evt_confirm_1').expect(200);
+    await webhook({ ...event, event: 'order.paid' }, 'evt_confirm_2').expect(200);
+    p = await PaymentModel.findOne({ razorpayPaymentId: paymentId }).lean();
+    // The webhook is noted once, and the money is counted once.
+    expect(p?.confirmations.map((c) => c.via)).toEqual(['checkout', 'webhook']);
+    expect((await OrderModel.findById(res.body._id).lean())?.payment.amountPaid).toBe(80);
+    const log = await api().get('/api/v1/admin/system/payments').set(bearer(admin)).expect(200);
+    expect(log.body.items.find((i: { razorpayPaymentId?: string }) => i.razorpayPaymentId === paymentId).confirmations).toHaveLength(2);
   });
 
   it('records a webhook once even when Razorpay delivers it twice', async () => {

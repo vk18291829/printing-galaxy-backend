@@ -18,8 +18,8 @@ describe('materials and low-stock alerts', () => {
   let id: string;
 
   it('lets only the owner add materials', async () => {
-    await api().post('/api/v1/admin/inventory').set(bearer(staff)).send({ name: 'PVC sheets', unit: 'sheets', lowStockThreshold: 20 }).expect(403);
-    const res = await api().post('/api/v1/admin/inventory').set(bearer(admin)).send({ name: 'PVC sheets', unit: 'sheets', lowStockThreshold: 20, quantity: 50 }).expect(201);
+    await api().post('/api/v1/admin/inventory').set(bearer(staff)).send({ name: 'Art paper', unit: 'sheets', lowStockThreshold: 20 }).expect(403);
+    const res = await api().post('/api/v1/admin/inventory').set(bearer(admin)).send({ name: 'Art paper', unit: 'sheets', lowStockThreshold: 20, quantity: 50 }).expect(201);
     id = res.body._id;
     expect(res.body.quantity).toBe(50);
   });
@@ -34,10 +34,10 @@ describe('materials and low-stock alerts', () => {
     await new Promise((r) => setTimeout(r, 50));
     const alerts = await NotificationLogModel.find({ template: 'low_stock' }).lean();
     expect(alerts).toHaveLength(1);
-    expect(alerts[0]!.body).toContain('Low stock: 15 sheets left - PVC sheets');
+    expect(alerts[0]!.body).toContain('Low stock: 15 sheets left - Art paper');
 
     const dash = await api().get('/api/v1/admin/dashboard').set(bearer(staff)).expect(200);
-    expect(dash.body.lowStock.map((m: { name: string }) => m.name)).toEqual(['PVC sheets']);
+    expect(dash.body.lowStock.map((m: { name: string }) => m.name)).toEqual(['Art paper']);
 
     // A stock count sets the absolute number.
     const counted = await api().post(`/api/v1/admin/inventory/${id}/movements`).set(bearer(staff)).send({ quantity: 100, reason: 'correction' }).expect(201);

@@ -45,7 +45,7 @@ export async function seedBasics() {
   await settings.save();
 
   const category = await CategoryModel.create({ name: L('Printing'), slug: 'printing' });
-  const [notes, pvc, studentId, teacherId, medal, project] = await ProductModel.create([
+  const [notes, idCopy, studentId, teacherId, medal, project] = await ProductModel.create([
     {
       name: L('Notes Print'),
       slug: 'notes-print-bw',
@@ -65,8 +65,8 @@ export async function seedBasics() {
       pricing: { retail: book(100, [1, 1.5], [300, 1.2]), institution: book(500, [500, 1]) },
     },
     {
-      name: L('Aadhaar PVC Card'),
-      slug: 'aadhaar-pvc-card',
+      name: L('Aadhaar Photocopy'),
+      slug: 'aadhaar-photocopy',
       category: category._id,
       unit: 'card',
       workflow: 'identity',
@@ -122,7 +122,7 @@ export async function seedBasics() {
     { name: 'New Pending School', type: 'school', contactName: 'Clerk', email: 'pending@test.in', phone: '9822222222', passwordHash, address, status: 'pending' },
   ]);
 
-  return { category, products: { notes: notes!, pvc: pvc!, studentId: studentId!, teacherId: teacherId!, medal: medal!, project: project! }, users: { admin: admin!, staff: staff!, rider: rider!, rider2: rider2! }, institutions: { school: school!, pendingSchool: pendingSchool! } };
+  return { category, products: { notes: notes!, idCopy: idCopy!, studentId: studentId!, teacherId: teacherId!, medal: medal!, project: project! }, users: { admin: admin!, staff: staff!, rider: rider!, rider2: rider2! }, institutions: { school: school!, pendingSchool: pendingSchool! } };
 }
 
 export async function staffToken(email: string) {

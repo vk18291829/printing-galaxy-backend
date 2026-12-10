@@ -1,6 +1,6 @@
 # Printing Galaxy
 
-Online ordering for a print and customisation shop: notes and PPT printing, PVC ID cards,
+Online ordering for a print and customisation shop: notes and PPT printing, school ID cards,
 school ID cards and stationery, visiting cards, gifts and frames.
 
 | Folder     | App                                     | Dev URL                        |
@@ -116,7 +116,7 @@ rule allowing `PUT`, `GET` and `HEAD` from the website and admin origins, becaus
 straight to S3 with presigned URLs. Keep "Block public access" on for the private bucket. Leave
 `S3_ENDPOINT` empty for AWS. Development creates the buckets and CORS rules automatically.
 
-Identity documents (PVC card products marked *sensitive*) get 60-second download links, are visible
+Identity documents (photocopies and prints marked *sensitive*) get 60-second download links, are visible
 only to the owner and staff, and are deleted after the retention period set in Admin → Settings.
 
 ## Order lifecycle

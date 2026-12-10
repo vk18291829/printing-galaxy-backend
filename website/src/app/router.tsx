@@ -23,6 +23,9 @@ const InstitutionDashboardPage = lazy(() => import('@/pages/institution/dashboar
 const NewOrderPage = lazy(() => import('@/pages/institution/new-order-page'));
 const StudentsPage = lazy(() => import('@/pages/institution/students-page'));
 const PhotoLinkPage = lazy(() => import('@/pages/photo-link-page'));
+const ClassesPage = lazy(() => import('@/pages/institution/classes-page'));
+const SectionPage = lazy(() => import('@/pages/institution/section-page'));
+const FormPage = lazy(() => import('@/pages/institution/form-page'));
 const NotFoundPage = lazy(() => import('@/pages/not-found-page'));
 const TrackPage = lazy(() => import('@/pages/track-page'));
 const UnsubscribePage = lazy(() => import('@/pages/unsubscribe-page'));
@@ -71,6 +74,9 @@ const routes: RouteObject[] = [
       { path: 'institution', element: page(<RequireAuth kind="institution"><InstitutionDashboardPage /></RequireAuth>) },
       { path: 'institution/orders/new', element: page(<RequireAuth kind="institution"><NewOrderPage /></RequireAuth>) },
       { path: 'institution/students', element: page(<RequireAuth kind="institution"><StudentsPage /></RequireAuth>) },
+      { path: 'institution/students/form', element: page(<RequireAuth kind="institution"><FormPage /></RequireAuth>) },
+      { path: 'institution/students/classes', element: page(<RequireAuth kind="institution"><ClassesPage /></RequireAuth>) },
+      { path: 'institution/students/classes/:classId/:section', element: page(<RequireAuth kind="institution"><SectionPage /></RequireAuth>) },
       // A class teacher's photo link: no sign-in.
       { path: 'p/:token', element: page(<PhotoLinkPage />) },
 

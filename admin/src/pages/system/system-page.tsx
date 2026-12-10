@@ -11,7 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { useMessageLog, useMoneyLog, useRetryMessage, useSystemOverview, useWebhookLog } from '@/features/system/api';
+import { useMessageLog, useMoneyLog, useRetryMessage, useSystemOverview, useWebhookLog, type ConfirmSource, type MoneyLog } from '@/features/system/api';
 import { getErrorMessage } from '@/lib/api-client';
 import { formatDate, formatINR } from '@/lib/format';
 import { cn } from '@/lib/utils';
@@ -251,6 +251,38 @@ function WebhooksTab() {
 
 const PROVIDER = { razorpay: 'Online', cash: 'Cash', upi_counter: 'UPI (counter)' } as const;
 
+const CONFIRM: Record<ConfirmSource, { label: string; hint: string; variant: 'success' | 'info' | 'secondary' }> = {
+  checkout: { label: 'Backend', hint: 'The backend checked Razorpay’s signature when the customer paid', variant: 'info' },
+  webhook: { label: 'Webhook', hint: 'Razorpay’s server confirmed it with a signed webhook', variant: 'success' },
+  reconcile: { label: 'Razorpay check', hint: 'The backend asked Razorpay directly (browser closed or webhook missed)', variant: 'info' },
+  staff: { label: 'Staff', hint: 'Recorded by staff at the counter', variant: 'secondary' },
+};
+
+/** How a payment was confirmed. A Razorpay payment confirmed by both the backend and the webhook is the normal, fully checked case. */
+function Verified({ payment }: { payment: MoneyLog }) {
+  // Cash and counter UPI are only ever recorded by staff, including entries from before this was tracked.
+  const list = payment.confirmations?.length ? payment.confirmations : payment.provider !== 'razorpay' && payment.kind === 'payment' ? [{ via: 'staff' as const, at: payment.createdAt }] : [];
+  if (!list.length) {
+    if (payment.status === 'created' || payment.status === 'failed') return <span className="text-xs text-muted-foreground">—</span>;
+    return <span className="text-xs text-muted-foreground">Not recorded</span>;
+  }
+  const waitingForWebhook = payment.provider === 'razorpay' && payment.kind === 'payment' && !list.some((c) => c.via === 'webhook');
+  return (
+    <span className="inline-flex flex-wrap items-center gap-1">
+      {list.map((c) => (
+        <Badge key={c.via} variant={CONFIRM[c.via].variant} title={`${CONFIRM[c.via].hint} · ${formatDate(c.at, 'en', true)}`}>
+          {CONFIRM[c.via].label}
+        </Badge>
+      ))}
+      {waitingForWebhook && (
+        <Badge variant="outline" title="Razorpay’s webhook has not confirmed this payment yet. Check the webhook URL and secret in the Razorpay dashboard.">
+          No webhook yet
+        </Badge>
+      )}
+    </span>
+  );
+}
+
 function MoneyTab() {
   const [page, setPage] = useState(1);
   const [kind, setKind] = useState<'all' | 'payment' | 'refund'>('all');
@@ -259,7 +291,10 @@ function MoneyTab() {
   return (
     <Card className="gap-0 py-0">
       <div className="flex flex-wrap items-center justify-between gap-3 border-b px-5 py-3">
-        <p className="text-sm text-muted-foreground">Every payment and refund, newest first.</p>
+        <p className="text-sm text-muted-foreground">
+          Every payment and refund, newest first. <span className="font-medium text-foreground">Verified by</span> shows who confirmed the money: the backend's
+          signature check at checkout, Razorpay's webhook, or both.
+        </p>
         <div className="flex gap-1.5">
           {(['all', 'payment', 'refund'] as const).map((k) => (
             <Button key={k} size="sm" variant={kind === k ? 'default' : 'outline'} onClick={() => { setKind(k); setPage(1); }}>
@@ -288,6 +323,7 @@ function MoneyTab() {
                   <>
                     <Badge variant={STATUS_VARIANT[p.status] ?? 'secondary'}>{p.status.replace('_', ' ')}</Badge>
                     <OrderLink order={p.order} />
+                    <Verified payment={p} />
                     {p.note && <span className="w-full">{p.note}</span>}
                   </>
                 }
@@ -303,6 +339,7 @@ function MoneyTab() {
                 <TableHead>Type</TableHead>
                 <TableHead className="hidden md:table-cell">By</TableHead>
                 <TableHead>Status</TableHead>
+                <TableHead>Verified by</TableHead>
                 <TableHead className="pr-5 text-right">Amount</TableHead>
               </TableRow>
             </TableHeader>
@@ -320,6 +357,9 @@ function MoneyTab() {
                   <TableCell className="hidden text-sm text-muted-foreground md:table-cell">{p.recordedBy?.name ?? (p.provider === 'razorpay' ? 'Razorpay' : '—')}</TableCell>
                   <TableCell>
                     <Badge variant={STATUS_VARIANT[p.status] ?? 'secondary'}>{p.status.replace('_', ' ')}</Badge>
+                  </TableCell>
+                  <TableCell>
+                    <Verified payment={p} />
                   </TableCell>
                   <TableCell className={cn('pr-5 text-right font-medium tabular-nums', p.kind === 'refund' && 'text-destructive')}>
                     {p.kind === 'refund' ? '−' : ''}

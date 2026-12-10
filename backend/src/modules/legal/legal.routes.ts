@@ -4,7 +4,7 @@ import { ProductModel } from '@/modules/catalog/product.model';
 import { OrderModel } from '@/modules/orders/order.model';
 import { getSettings } from '@/modules/settings/settings.model';
 import { UserModel } from '@/modules/users/user.model';
-import { LEGAL_CHECK_KINDS, LEGAL_CHECKS, LEGAL_VERSION, STAFF_RULES } from './legal-checks';
+import { LEGAL_CHECK_KINDS, LEGAL_CHECKS, LEGAL_VERSION, rulesValidUntil, STAFF_RULES } from './legal-checks';
 
 /** Statuses where an order can still be stopped before printing. */
 const BEFORE_PRINTING = ['received', 'proof_sent', 'approved'];
@@ -47,20 +47,25 @@ adminLegalRouter.get('/', async (req, res) => {
 
   const shop = settings.shop;
   // What online shops must show (Consumer Protection (E-Commerce) Rules 2020) and Razorpay checks.
+  // Codes; the admin panel shows them in English or Hindi.
   const gaps = [
-    !shop.legalName && 'Registered business name',
-    (!shop.address || /your city/i.test(shop.address)) && 'Real shop address',
-    !shop.phone && 'Shop phone number',
-    !shop.email && 'Shop email',
-    !shop.grievanceName && 'Grievance officer name',
-    !shop.grievanceEmail && !shop.grievancePhone && 'Grievance officer email or phone',
+    !shop.legalName && 'legalName',
+    (!shop.address || /your city/i.test(shop.address)) && 'address',
+    !shop.phone && 'phone',
+    !shop.email && 'email',
+    !shop.grievanceName && 'grievanceName',
+    !shop.grievanceEmail && !shop.grievancePhone && 'grievanceContact',
   ].filter(Boolean);
 
   res.json({
     version: LEGAL_VERSION,
     checks: LEGAL_CHECKS,
     staffRules: STAFF_RULES,
-    rules: { acceptedAt: me?.rulesAcceptedAt, version: me?.rulesVersion, current: me?.rulesVersion === LEGAL_VERSION },
+    rules: (() => {
+      const every = settings.rulesReconfirm ?? 'weekly';
+      const until = rulesValidUntil(me, every);
+      return { acceptedAt: me?.rulesAcceptedAt, version: me?.rulesVersion, current: Boolean(until), every, validUntil: every === 'change' ? null : until };
+    })(),
     products: products.map((p) => ({ _id: p._id, name: p.name, slug: p.slug, legalCheck: p.legalCheck ?? 'none', isActive: p.isActive })),
     awaitingCheck: awaiting.map((o) => ({
       _id: o._id,
@@ -71,7 +76,7 @@ adminLegalRouter.get('/', async (req, res) => {
     })),
     shopGaps: gaps,
     retention: { idDocumentDays: settings.sensitiveRetentionDays, orderFileDays: settings.orderFileRetentionDays ?? 90 },
-    staff: staff?.map((u) => ({ _id: u._id, name: u.name || u.email, role: u.role, rulesAcceptedAt: u.rulesAcceptedAt, current: u.rulesVersion === LEGAL_VERSION })),
+    staff: staff?.map((u) => ({ _id: u._id, name: u.name || u.email, role: u.role, rulesAcceptedAt: u.rulesAcceptedAt, current: Boolean(rulesValidUntil(u, settings.rulesReconfirm ?? 'weekly')) })),
   });
 });
 

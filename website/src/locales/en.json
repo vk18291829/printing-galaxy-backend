@@ -106,7 +106,7 @@
     "faqCancelQ": "Can I cancel or get a refund?",
     "faqCancelA": "You can cancel from My orders until work starts; online payments are refunded automatically. If we make a mistake, tell us within 3 days and we reprint or refund.",
     "faqIdQ": "Are my ID documents safe?",
-    "faqIdA": "We do not make PVC copies of government ID cards. If you send an ID document to photocopy or print, it is stored privately, seen only by shop staff, and deleted automatically 30 days after your order is completed.",
+    "faqIdA": "We do not make plastic copies of government ID cards. If you send an ID document to photocopy or print, it is stored privately, seen only by shop staff, and deleted automatically 30 days after your order is completed.",
     "ctaBulkTitle": "Ordering in bulk?",
     "ctaBulkSubtitle": "Schools and colleges get institution prices and a student list for ID cards; businesses get quantity offers on cards, flyers and banners.",
     "ctaBusiness": "Business Works",
@@ -1124,7 +1124,7 @@
         ],
         [
           "Identity documents",
-          "We do not make PVC or plastic copies of Aadhaar, PAN, voter ID or other government cards. If you send an ID document to be photocopied or printed, it is treated as sensitive. It is stored privately, opened only through short-lived links and deleted automatically 30 days after the order is completed.\nSend only your own documents, or someone else's with their permission. For Aadhaar, we suggest a masked Aadhaar, which hides the first eight digits."
+          "We do not make plastic copies of Aadhaar, PAN, voter ID or other government cards. If you send an ID document to be photocopied or printed, it is treated as sensitive. It is stored privately, opened only through short-lived links and deleted automatically 30 days after the order is completed.\nSend only your own documents, or someone else's with their permission. For Aadhaar, we suggest a masked Aadhaar, which hides the first eight digits."
         ],
         [
           "Children",
@@ -1242,7 +1242,7 @@
       "sections": [
         [
           "Government IDs and official cards",
-          "We do not make PVC or plastic copies of Aadhaar, PAN, voter ID, driving licence, ration card, passport or any other government card. We do not make ID cards, passes or badges for a government office, the police, the armed forces or a court unless that office orders them in writing. Plain photocopies of your own documents are fine."
+          "We do not make plastic copies of Aadhaar, PAN, voter ID, driving licence, ration card, passport or any other government card. We do not make ID cards, passes or badges for a government office, the police, the armed forces or a court unless that office orders them in writing. Plain photocopies of your own documents are fine."
         ],
         [
           "Fake or altered documents",
@@ -1649,7 +1649,17 @@
     "scopeClass": "Class {{cls}}",
     "scopeAll": "all students",
     "scopeStaff": "all staff",
-    "cardsNote": "ID cards for {{scope}} ({{count}} people) from our Students & staff list. Please use the photos and details saved there."
+    "cardsNote": "ID cards for {{scope}} ({{count}} people) from our Students & staff list. Please use the photos and details saved there.",
+    "ways": {
+      "title": "Add students",
+      "uploadTitle": "Upload a file",
+      "uploadDesc": "Excel or CSV with all classes at once. Add a photos ZIP if you have one.",
+      "manualTitle": "Fill in by hand",
+      "manualDesc": "Create classes and sections, then add students section by section, or send each class teacher a link.",
+      "linkTitle": "Send a form link",
+      "linkDesc": "Students or staff fill in their own details and photo from a link you share. You choose how long it works.",
+      "formFirst": "Links ask what your details form asks:"
+    }
   },
   "photoLink": {
     "title": "Class photos",
@@ -1659,18 +1669,16 @@
     "allDone": "Every photo is done. Thank you!",
     "failed": "The photo could not be saved. Try again.",
     "button": "Photo link for a teacher",
-    "shareTitle": "Let a teacher take the photos",
-    "shareDesc": "Create a link for {{scope}}. The teacher opens it on their phone and photographs each child; no account needed. It only shows names and roll numbers, works for 7 days, and you can switch it off any time.",
-    "create": "Create link for {{scope}}",
     "copy": "Copy link",
     "copied": "Link copied",
     "onlyOnce": "Send it now: for safety the full link is shown only once. You can always make a new one.",
-    "shareMessage": "Please take the ID card photos for {{scope}} using this link: {{url}}",
     "active": "Active links",
     "linkInfo_one": "{{count}} photo · until {{date}}",
     "linkInfo_other": "{{count}} photos · until {{date}}",
     "revoke": "Switch off",
-    "revoked": "Link switched off"
+    "revoked": "Link switched off",
+    "canAddHint": "You can add the students of this section here, then take each one's photo.",
+    "editDetails": "Edit details of {{name}}"
   },
   "seo": {
     "homeDesc": "Order notes printing, school ID cards, visiting cards, wedding invitations, photo frames and gifts online. Live prices, proof approval, pickup or home delivery.",
@@ -1709,5 +1717,160 @@
     "tickFirst": "Please tick each confirmation first.",
     "agreedTitle": "What you agreed to",
     "agreedOn": "You accepted the terms and policies (version {{version}}) on {{date}}."
+  },
+  "dob": {
+    "day": "Day",
+    "month": "Month",
+    "year": "Year",
+    "hint": "Pick day, month and year",
+    "clear": "Clear",
+    "age_one": "{{count}} year old",
+    "age_other": "{{count}} years old"
+  },
+  "classes": {
+    "title": "Classes & sections",
+    "subtitle": "Create a class, add its sections, then fill in each section's students. Every section has its own page, and a link you can send to its class teacher to add students and photos.",
+    "createTitle": "Create a class",
+    "className": "Class name",
+    "classPlaceholder": "e.g. 5, Nursery, LKG",
+    "sectionsOptional": "Sections (optional)",
+    "sectionsPlaceholder": "e.g. A, B, C",
+    "create": "Create class",
+    "nameRequired": "Enter the class name",
+    "created": "Class {{cls}} created",
+    "summary_one": "{{count}} student · {{sections}} section(s)",
+    "summary_other": "{{count}} students · {{sections}} section(s)",
+    "sectionInfo_one": "{{count}} student · {{photos}} photo(s)",
+    "sectionInfo_other": "{{count}} students · {{photos}} photo(s)",
+    "noSections": "No sections yet. Add one below, e.g. A.",
+    "noSectionCount_one": "{{count}} student in this class has no section yet.",
+    "noSectionCount_other": "{{count}} students in this class have no section yet.",
+    "noClassCount_one": "{{count}} student has no class yet. Edit them on",
+    "noClassCount_other": "{{count}} students have no class yet. Edit them on",
+    "newSection": "New section, e.g. A",
+    "newSectionFor": "New section for class {{cls}}",
+    "addSection": "Add section",
+    "sectionAdded": "Section {{cls}}-{{section}} added",
+    "removeClass": "Remove class {{cls}}?",
+    "removeClassDesc": "The class and its empty sections are removed. Only empty classes can be removed.",
+    "classRemoved": "Class removed",
+    "removeSection": "Remove section {{section}}?",
+    "removeSectionDesc": "Only empty sections can be removed.",
+    "sectionRemoved": "Section removed",
+    "teacherLink": "Teacher link",
+    "teacherLinkFor": "Teacher link for {{cls}}-{{section}}",
+    "copyPageLink": "Copy page link",
+    "empty": "No classes yet",
+    "emptyDesc": "Create your first class above, for example \"5\" with sections \"A, B\".",
+    "classSection": "Class {{cls}} · Section {{section}}",
+    "sectionTitle": "Class {{cls}}-{{section}}",
+    "sectionDesc": "Add this section's students one by one, take their photos, or send the class teacher a link to do it.",
+    "sectionEmpty": "No students in this section yet",
+    "sectionEmptyDesc": "Add them yourself, or send the class teacher a link: they can add students and photos from their phone.",
+    "addToSection": "Add a student to {{cls}}-{{section}}",
+    "notFound": "This section no longer exists",
+    "formFirst": "Step 1: set up your details form",
+    "formFirstDesc": "Choose what teachers and students fill in before you share links.",
+    "formDone": "Details form is ready"
+  },
+  "form": {
+    "title": "Details form",
+    "subtitle": "Choose what your links ask students and staff: which details, which must be filled, and whether a photo is needed. Set it up once; every teacher link and self-fill link uses it.",
+    "studentForm": "Student form",
+    "staffForm": "Staff form",
+    "isSaved": "Saved",
+    "notSaved": "Suggested form, not saved yet",
+    "fieldsTitle": "Details to ask",
+    "fieldsDesc": "Switch on the details you want, tick the ones that must be filled, and use the arrows to set the order. Class and section come from the link or the school's classes.",
+    "ask": "Ask {{field}}",
+    "required": "Required",
+    "up": "Move up",
+    "down": "Move down",
+    "photoTitle": "Photo",
+    "photo": {
+      "required": "Photo required",
+      "optional": "Photo optional",
+      "off": "Don't ask for a photo"
+    },
+    "noteTitle": "Note at the top of the form (optional)",
+    "notePlaceholder": "e.g. Write names exactly as in school records.",
+    "save": "Save form",
+    "saved": "Form saved. New and existing links use it.",
+    "preview": "Preview"
+  },
+  "links": {
+    "title": "Share a link · {{scope}}",
+    "desc": "No account needed. You choose who fills it in and how long it works, and you can switch it off any time.",
+    "whoFills": "Who fills it in?",
+    "mode": {
+      "teacher": {
+        "student": "Class teacher fills the section",
+        "staff": "A teacher fills the list"
+      },
+      "self": {
+        "student": "Each student fills their own",
+        "staff": "Each staff member fills their own"
+      },
+      "photos": {
+        "student": "Teacher only takes photos",
+        "staff": "Someone takes the photos"
+      }
+    },
+    "modeDesc": {
+      "teacher": {
+        "student": "The teacher adds the section's students and their photos from their phone.",
+        "staff": "Adds staff to the list."
+      },
+      "self": {
+        "student": "Students (or parents) fill in their own details and photo. Nobody sees anyone else's.",
+        "staff": "Each staff member fills in their own details and photo. Nobody sees anyone else's."
+      },
+      "photos": {
+        "student": "For students already on the list: the teacher only adds photos.",
+        "staff": "For staff already on the list: only photos are added."
+      }
+    },
+    "validFor": "Link works for",
+    "hours_one": "{{count}} hour",
+    "hours_other": "{{count}} hours",
+    "days_one": "{{count}} day",
+    "days_other": "{{count}} days",
+    "formSaved_one": "Uses your details form ({{count}} detail).",
+    "formSaved_other": "Uses your details form ({{count}} details).",
+    "formDefault": "You have not set up your details form yet, so a suggested one is used.",
+    "editForm": "Edit the form",
+    "create": "Create link",
+    "worksUntil": "Works until {{date}}.",
+    "message": {
+      "photos": "Please take the ID card photos for {{scope}} using this link: {{url}}",
+      "teacher": "Please add the students of {{scope}} and their ID card photos using this link: {{url}}",
+      "self": "Please fill in your details for the school ID card ({{scope}}) using this link: {{url}}"
+    },
+    "short": {
+      "photos": "photos",
+      "teacher": "teacher",
+      "self": "self-fill"
+    },
+    "info": "{{added}} added · {{photos}} photos · until {{date}}",
+    "teacherHeading": "Students of {{label}}"
+  },
+  "selfFill": {
+    "title": "Your details for the school ID card",
+    "titleStaff": "Your details for the staff ID card",
+    "fill": "Fill in {{field}}",
+    "chooseClass": "Choose your class and section",
+    "pickClass": "Choose class",
+    "pickSection": "Choose section",
+    "privacy": "Your details go only to your school and to the shop printing the ID cards. Nobody else using this link can see them.",
+    "next": "Next: add photo",
+    "submit": "Send my details",
+    "photoNow": "Now add a photo of {{name}}",
+    "photoRequired": "The school needs a clear, recent photo, face straight to the camera.",
+    "thanks": "Thank you, {{name}}! Your details are saved.",
+    "code": "Your ID code is {{code}}.",
+    "addPhoto": "Add photo",
+    "changePhoto": "Change photo",
+    "another": "Fill in for someone else",
+    "sectionPlaceholder": "e.g. A"
   }
 }

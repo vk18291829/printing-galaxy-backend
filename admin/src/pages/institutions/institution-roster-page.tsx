@@ -8,13 +8,15 @@ import {
   IconPencil,
   IconPlus,
   IconSearch,
+  IconSitemap,
   IconTrash,
 } from '@tabler/icons-react';
 import { useMemo, useState, type FormEvent } from 'react';
-import { useParams } from 'react-router';
+import { Link, useParams, useSearchParams } from 'react-router';
 import { toast } from 'sonner';
 import { MobileList, MobileRow } from '@/components/common/mobile-list';
 import { confirmAction } from '@/components/common/confirm-dialog';
+import { DobPicker } from '@/components/common/dob-picker';
 import { EmptyState, ErrorState, PageLoader, Spinner } from '@/components/common/states';
 import { useBreadcrumbLabel } from '@/components/layout/breadcrumbs';
 import { Button } from '@/components/ui/button';
@@ -57,17 +59,11 @@ const TABLE_FIELDS: Record<PersonKind, RosterField[]> = {
 };
 type Actions = ReturnType<typeof useRosterActions>;
 
-/** DD-MM-YYYY (stored) ⇄ YYYY-MM-DD (date input). */
-const toInput = (dob?: string) => {
-  const m = dob && /^(\d{2})-(\d{2})-(\d{4})$/.exec(dob);
-  return m ? `${m[3]}-${m[2]}-${m[1]}` : '';
-};
-
 function PersonDialog({ kind, person, actions, onClose }: { kind: PersonKind; person: Person | null; actions: Actions; onClose: () => void }) {
   const fields = KIND_FIELDS[kind];
   const blank = () => Object.fromEntries(fields.map((f) => [f, ''])) as Record<RosterField, string>;
   const [values, setValues] = useState<Record<RosterField, string>>(() =>
-    person ? { ...blank(), ...Object.fromEntries(fields.map((f) => [f, f === 'dob' ? toInput(person.dob) : person[f] ?? ''])) } : blank(),
+    person ? { ...blank(), ...Object.fromEntries(fields.map((f) => [f, person[f] ?? ''])) } : blank(),
   );
 
   const submit = (another: boolean) => (e?: FormEvent) => {
@@ -99,14 +95,18 @@ function PersonDialog({ kind, person, actions, onClose }: { kind: PersonKind; pe
                 {FIELD_LABELS[f]}
                 {f === 'name' && <span className="text-destructive"> *</span>}
               </Label>
-              <Input
-                id={`f-${f}`}
-                type={f === 'dob' ? 'date' : f === 'phone' ? 'tel' : 'text'}
-                value={values[f]}
-                maxLength={f === 'name' ? 120 : 200}
-                autoFocus={f === 'name'}
-                onChange={(e) => setValues((s) => ({ ...s, [f]: e.target.value }))}
-              />
+              {f === 'dob' ? (
+                <DobPicker id="f-dob" value={values.dob} onChange={(v) => setValues((s) => ({ ...s, dob: v }))} minAge={kind === 'staff' ? 18 : 2} maxAge={kind === 'staff' ? 80 : 30} />
+              ) : (
+                <Input
+                  id={`f-${f}`}
+                  type={f === 'phone' ? 'tel' : 'text'}
+                  value={values[f]}
+                  maxLength={f === 'name' ? 120 : 200}
+                  autoFocus={f === 'name'}
+                  onChange={(e) => setValues((s) => ({ ...s, [f]: e.target.value }))}
+                />
+              )}
             </div>
           ))}
         </form>
@@ -192,8 +192,10 @@ export default function InstitutionRosterPage() {
   const { data, isLoading, error, refetch } = useRoster(id, kind);
   const actions = useRosterActions(id);
   const [q, setQ] = useState('');
-  const [cls, setCls] = useState(ALL);
-  const [section, setSection] = useState(ALL);
+  // A section link from "Classes, form & links" opens the list filtered to that section.
+  const [search] = useSearchParams();
+  const [cls, setCls] = useState(search.get('class') ?? ALL);
+  const [section, setSection] = useState(search.get('section') ?? ALL);
   const [missingOnly, setMissingOnly] = useState(false);
   const [editing, setEditing] = useState<Person | null | 'new'>(null);
   const [importing, setImporting] = useState(false);
@@ -254,9 +256,16 @@ export default function InstitutionRosterPage() {
           <h1 className="text-2xl font-bold tracking-tight text-brand-navy sm:text-[1.75rem] dark:text-foreground">Students & staff</h1>
           <p className="text-sm text-muted-foreground">{institution?.name} · codes and photo names are ready for an ID card data merge.</p>
         </div>
-        <Button className="shrink-0" onClick={() => setEditing('new')}>
-          <IconPlus /> <span className="max-sm:sr-only">Add {isStaff ? 'staff' : 'student'}</span>
-        </Button>
+        <div className="flex shrink-0 gap-2">
+          <Button variant="outline" asChild>
+            <Link to={`/institutions/${id}/students/setup`}>
+              <IconSitemap /> <span className="max-sm:sr-only">Classes, form & links</span>
+            </Link>
+          </Button>
+          <Button onClick={() => setEditing('new')}>
+            <IconPlus /> <span className="max-sm:sr-only">Add {isStaff ? 'staff' : 'student'}</span>
+          </Button>
+        </div>
       </div>
 
       {/* One toolbar: who is listed on the left, getting data in and out on the right. */}

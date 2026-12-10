@@ -99,3 +99,69 @@ export function useRosterActions(institutionId: string) {
     }),
   };
 }
+
+/* ── Classes, the details form and links (same API as the school's own) ── */
+
+export interface ClassSummary {
+  _id: string;
+  name: string;
+  sections: { name: string; students: number; withPhoto: number }[];
+  noSection: number;
+  students: number;
+}
+
+export const FORM_FIELDS: Record<PersonKind, RosterField[]> = {
+  student: ['name', 'fatherName', 'motherName', 'dob', 'rollNo', 'admissionNo', 'bloodGroup', 'phone', 'address', 'route', 'session'],
+  staff: ['name', 'employeeId', 'designation', 'department', 'qualification', 'fatherName', 'dob', 'bloodGroup', 'phone', 'address', 'session'],
+};
+export type PhotoRule = 'required' | 'optional' | 'off';
+export interface RosterForm {
+  kind: PersonKind;
+  fields: { key: RosterField; required: boolean }[];
+  photo: PhotoRule;
+  note?: string;
+  saved: boolean;
+}
+
+export type LinkMode = 'photos' | 'teacher' | 'self';
+export interface RosterLink {
+  _id: string;
+  kind: PersonKind;
+  label: string;
+  mode?: LinkMode;
+  class?: string;
+  section?: string;
+  expiresAt: string;
+  photosTaken: number;
+  peopleAdded?: number;
+  token?: string;
+}
+export const LINK_HOURS = [2, 24, 72, 168, 336, 720] as const;
+
+export function useRosterSetup(institutionId: string, kind: PersonKind) {
+  const base = rosterBase(institutionId);
+  const queryClient = useQueryClient();
+  const refresh = () => queryClient.invalidateQueries({ queryKey: ['admin-roster', institutionId] });
+  const done = { onSuccess: refresh };
+  return {
+    classes: useQuery({
+      queryKey: ['admin-roster', institutionId, 'classes'],
+      queryFn: async () => (await api.get<{ classes: ClassSummary[]; noClass: number }>(`${base}/classes`)).data,
+    }),
+    form: useQuery({ queryKey: ['admin-roster', institutionId, 'form', kind], queryFn: async () => (await api.get<RosterForm>(`${base}/form`, { params: { kind } })).data }),
+    links: useQuery({ queryKey: ['admin-roster', institutionId, 'links'], queryFn: async () => (await api.get<RosterLink[]>(`${base}/links`)).data }),
+    saveForm: useMutation({ mutationFn: async (form: Omit<RosterForm, 'saved'>) => (await api.put<RosterForm>(`${base}/form`, form)).data, ...done }),
+    createClass: useMutation({ mutationFn: (input: { name: string; sections: string[] }) => api.post(`${base}/classes`, input), ...done }),
+    addSection: useMutation({ mutationFn: ({ classId, name }: { classId: string; name: string }) => api.post(`${base}/classes/${classId}/sections`, { name }), ...done }),
+    removeSection: useMutation({
+      mutationFn: ({ classId, name }: { classId: string; name: string }) => api.delete(`${base}/classes/${classId}/sections/${encodeURIComponent(name)}`),
+      ...done,
+    }),
+    removeClass: useMutation({ mutationFn: (classId: string) => api.delete(`${base}/classes/${classId}`), ...done }),
+    createLink: useMutation({
+      mutationFn: async (input: { kind: PersonKind; class?: string; section?: string; mode: LinkMode; hours: number }) => (await api.post<RosterLink>(`${base}/links`, input)).data,
+      ...done,
+    }),
+    revokeLink: useMutation({ mutationFn: (linkId: string) => api.delete(`${base}/links/${linkId}`), ...done }),
+  };
+}

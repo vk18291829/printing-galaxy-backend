@@ -106,7 +106,7 @@ paymentsRouter.post(
     }
     const pending = await PaymentModel.findOne({ razorpayOrderId: body.razorpay_order_id }).lean();
     if (!pending) throw ApiError.notFound('Payment');
-    await applyCapture(body.razorpay_order_id, body.razorpay_payment_id, Math.round(pending.amount * 100), body);
+    await applyCapture(body.razorpay_order_id, body.razorpay_payment_id, Math.round(pending.amount * 100), body, 'checkout');
     const order = await OrderModel.findById(pending.order).select('orderNumber status payment totals').lean();
     res.json({ ok: true, order });
   },
@@ -159,7 +159,7 @@ paymentsRouter.post('/razorpay/webhook', async (req, res) => {
 
   try {
     if (payment && (event.event === 'payment.captured' || event.event === 'order.paid')) {
-      const p = await applyCapture(payment.order_id, payment.id, payment.amount, payment);
+      const p = await applyCapture(payment.order_id, payment.id, payment.amount, payment, 'webhook');
       record.relatedOrder = p?.order ?? undefined;
     } else if (payment && event.event === 'payment.failed') {
       await PaymentModel.updateOne(

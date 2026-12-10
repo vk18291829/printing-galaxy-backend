@@ -1,6 +1,8 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { ProductModel } from '@/modules/catalog/product.model';
-import { LEGAL_VERSION } from '@/modules/legal/legal-checks';
+import { LEGAL_VERSION, rulesCurrent } from '@/modules/legal/legal-checks';
+import { SettingsModel } from '@/modules/settings/settings.model';
+import { UserModel } from '@/modules/users/user.model';
 import { OrderModel } from '@/modules/orders/order.model';
 import { FileModel } from '@/modules/uploads/file.model';
 import { api, bearer, CONSENT, connectTestDb, customerToken, disconnectTestDb, seedBasics, staffToken, upload } from './helpers';
@@ -124,5 +126,38 @@ describe('order file retention', () => {
     expect(days).toBeGreaterThan(89);
     expect(days).toBeLessThan(91);
     expect((await OrderModel.findById(order.body._id).lean())?.completedAt).toBeTruthy();
+  });
+});
+
+describe('how often staff accept the rules again', () => {
+  const at = (iso: string) => ({ rulesVersion: LEGAL_VERSION, rulesAcceptedAt: new Date(iso) });
+
+  it('daily: valid until midnight in India', () => {
+    // 23:00 IST on 10 Dec, checked at 23:30 IST: still valid. At 00:10 IST on 11 Dec: ask again.
+    expect(rulesCurrent(at('2026-12-10T17:30:00Z'), 'daily', new Date('2026-12-10T18:00:00Z'))).toBe(true);
+    expect(rulesCurrent(at('2026-12-10T17:30:00Z'), 'daily', new Date('2026-12-10T18:40:00Z'))).toBe(false);
+  });
+
+  it('weekly: valid for 7 days', () => {
+    expect(rulesCurrent(at('2026-12-01T10:00:00Z'), 'weekly', new Date('2026-12-07T10:00:00Z'))).toBe(true);
+    expect(rulesCurrent(at('2026-12-01T10:00:00Z'), 'weekly', new Date('2026-12-08T10:00:01Z'))).toBe(false);
+  });
+
+  it('only when the rules change: valid until the version changes', () => {
+    expect(rulesCurrent(at('2020-01-01T00:00:00Z'), 'change')).toBe(true);
+    expect(rulesCurrent({ rulesVersion: 'old', rulesAcceptedAt: new Date() }, 'change')).toBe(false);
+  });
+
+  it('asks again once the owner switches to daily', async () => {
+    await api().post('/api/v1/admin/legal/accept-rules').set(bearer(admin)).expect(200);
+    await UserModel.updateOne({ _id: seed.users.admin._id }, { $set: { rulesAcceptedAt: new Date(Date.now() - 2 * 86_400_000) } });
+    const weekly = await api().get('/api/v1/admin/legal').set(bearer(admin)).expect(200);
+    expect(weekly.body.rules).toMatchObject({ current: true, every: 'weekly' });
+
+    const settings = await SettingsModel.findOne({ key: 'global' });
+    settings!.set({ rulesReconfirm: 'daily' });
+    await settings!.save();
+    const daily = await api().get('/api/v1/admin/legal').set(bearer(admin)).expect(200);
+    expect(daily.body.rules).toMatchObject({ current: false, every: 'daily' });
   });
 });

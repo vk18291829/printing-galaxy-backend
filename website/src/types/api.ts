@@ -358,7 +358,7 @@ export interface LegalCheck {
   label: LocalizedString;
   risk: 'high' | 'medium';
   declaration: LocalizedString;
-  staffChecks: string[];
+  staffChecks: LocalizedString[];
   staffReview: boolean;
   law: string;
 }

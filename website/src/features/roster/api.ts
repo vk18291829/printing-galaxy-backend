@@ -78,3 +78,76 @@ export const useImportRoster = () =>
   });
 
 export const rosterExportUrl = (kind: PersonKind) => `${BASE}/export.xlsx?kind=${kind}`;
+
+export interface SectionSummary {
+  name: string;
+  students: number;
+  withPhoto: number;
+}
+
+export interface ClassSummary {
+  _id: string;
+  name: string;
+  sections: SectionSummary[];
+  /** Students in this class with no section yet. */
+  noSection: number;
+  students: number;
+}
+
+export interface ClassList {
+  classes: ClassSummary[];
+  /** Students with no class. */
+  noClass: number;
+}
+
+/** Classes with their sections, for adding students by hand. */
+export function useClasses() {
+  return useQuery({ queryKey: ['roster', 'classes'], queryFn: async () => (await api.get<ClassList>(`${BASE}/classes`)).data });
+}
+
+export const useCreateClass = () => useRosterMutation(async (input: { name: string; sections: string[] }) => (await api.post(`${BASE}/classes`, input)).data);
+export const useAddSection = () =>
+  useRosterMutation(async ({ classId, name }: { classId: string; name: string }) => (await api.post(`${BASE}/classes/${classId}/sections`, { name })).data);
+export const useRemoveSection = () =>
+  useRosterMutation(({ classId, name }: { classId: string; name: string }) => api.delete(`${BASE}/classes/${classId}/sections/${encodeURIComponent(name)}`));
+export const useRemoveClass = () => useRosterMutation((classId: string) => api.delete(`${BASE}/classes/${classId}`));
+
+/** In-app address of one section's page. */
+export const sectionPath = (classId: string, section: string) => `/institution/students/classes/${classId}/${encodeURIComponent(section)}`;
+
+/** Details a school's links can ask (class and section come from the link or the school's classes). */
+export const FORM_FIELDS: Record<PersonKind, RosterField[]> = {
+  student: ['name', 'fatherName', 'motherName', 'dob', 'rollNo', 'admissionNo', 'bloodGroup', 'phone', 'address', 'route', 'session'],
+  staff: ['name', 'employeeId', 'designation', 'department', 'qualification', 'fatherName', 'dob', 'bloodGroup', 'phone', 'address', 'session'],
+};
+
+export type PhotoRule = 'required' | 'optional' | 'off';
+export interface FormField {
+  key: RosterField;
+  required: boolean;
+}
+export interface RosterForm {
+  kind: PersonKind;
+  fields: FormField[];
+  photo: PhotoRule;
+  note?: string;
+  /** False until the school saves its own form (a suggested form is shown until then). */
+  saved: boolean;
+}
+
+export function useRosterForm(kind: PersonKind) {
+  return useQuery({ queryKey: ['roster', 'form', kind], queryFn: async () => (await api.get<RosterForm>(`${BASE}/form`, { params: { kind } })).data });
+}
+
+export const useSaveRosterForm = () =>
+  useRosterMutation(async (form: Omit<RosterForm, 'saved'>) => (await api.put<RosterForm>(`${BASE}/form`, form)).data);
+
+/**
+ * photos  – a teacher photographs people already on the list
+ * teacher – a class teacher adds one section's students
+ * self    – each student or staff member fills in their own details
+ */
+export type LinkMode = 'photos' | 'teacher' | 'self';
+
+/** How long a link works, chosen when it is made. */
+export const LINK_HOURS = [2, 24, 72, 168, 336, 720] as const;

@@ -12,7 +12,7 @@ import { amountDue, changeStatus, netPaid, notifyStatus } from '@/modules/orders
 import { round2 } from '@/modules/pricing/pricing.service';
 import { notifyStaff } from '@/modules/push/push.service';
 import { FileModel } from '@/modules/uploads/file.model';
-import { PaymentModel } from './payment.model';
+import { addConfirmation, PaymentModel, type ConfirmSource } from './payment.model';
 
 /** Set as the cancel reason by the unpaid-order sweeper; such orders come back if payment arrives late. */
 export const AUTO_CANCEL_REASON = 'Online payment was not received in time';
@@ -146,6 +146,7 @@ export async function recordPayment(
       recordedBy: req?.auth?.id,
       note: input.note,
       idempotencyKey: input.idempotencyKey,
+      confirmations: [{ via: 'staff', at: new Date() }],
     });
   } catch (err) {
     if ((err as { code?: number }).code === 11000 && input.idempotencyKey) {
@@ -171,14 +172,19 @@ export async function recordPayment(
 }
 
 /** Records a captured Razorpay payment exactly once, whether it comes from the browser, the webhook or reconciliation. */
-export async function applyCapture(razorpayOrderId: string, razorpayPaymentId: string, amountPaise: number, raw: unknown) {
+export async function applyCapture(razorpayOrderId: string, razorpayPaymentId: string, amountPaise: number, raw: unknown, via: ConfirmSource) {
   const existing = await PaymentModel.findOne({ razorpayPaymentId });
-  if (existing?.status === 'captured') return existing;
+  if (existing?.status === 'captured') {
+    // Already recorded: note that this source confirmed it too.
+    await addConfirmation(existing._id, via);
+    return existing;
+  }
+  const confirmations = [{ via, at: new Date() }];
 
   const amount = round2(amountPaise / 100);
   let payment = await PaymentModel.findOneAndUpdate(
     { razorpayOrderId, kind: 'payment', status: { $in: ['created', 'failed'] }, razorpayPaymentId: { $exists: false } },
-    { $set: { status: 'captured', razorpayPaymentId, amount, raw } },
+    { $set: { status: 'captured', razorpayPaymentId, amount, raw, confirmations } },
     { new: true, sort: { createdAt: -1 } },
   );
   if (!payment) {
@@ -190,9 +196,13 @@ export async function applyCapture(razorpayOrderId: string, razorpayPaymentId: s
       return null;
     }
     try {
-      payment = await PaymentModel.create({ order: order._id, provider: 'razorpay', amount, status: 'captured', razorpayOrderId, razorpayPaymentId, raw });
+      payment = await PaymentModel.create({ order: order._id, provider: 'razorpay', amount, status: 'captured', razorpayOrderId, razorpayPaymentId, raw, confirmations });
     } catch (err) {
-      if ((err as { code?: number }).code === 11000) return PaymentModel.findOne({ razorpayPaymentId });
+      if ((err as { code?: number }).code === 11000) {
+        const raced = await PaymentModel.findOne({ razorpayPaymentId });
+        if (raced) await addConfirmation(raced._id, via);
+        return raced;
+      }
       throw err;
     }
   }
@@ -283,7 +293,7 @@ export async function reconcileRazorpayOrder(razorpayOrderId: string) {
       p.status = 'captured';
     }
     if (p.status === 'captured') {
-      await applyCapture(razorpayOrderId, p.id, p.amount, p);
+      await applyCapture(razorpayOrderId, p.id, p.amount, p, 'reconcile');
       found = true;
     }
   }
@@ -382,6 +392,7 @@ export async function refundOrder(
 /** Razorpay refund webhooks: mark the refund done, or put the money back on the order if it failed. */
 export async function applyRefundEvent(event: 'refund.processed' | 'refund.failed', refundId: string) {
   const refund = await PaymentModel.findOne({ razorpayRefundId: refundId, kind: 'refund' });
+  if (refund) await addConfirmation(refund._id, 'webhook');
   if (!refund || refund.status !== 'refund_pending') return refund;
   if (event === 'refund.processed') {
     refund.status = 'refunded';

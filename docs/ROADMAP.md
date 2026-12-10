@@ -36,7 +36,7 @@ sticky primary actions, and no horizontal tables on phones.
 Orders from very different customers need different handling. Each order gets a **segment**,
 set when it is created and back-filled for old orders:
 
-- **Individual** — students, families, walk-ins (PVC cards, notes, photos, gifts)
+- **Individual** — students, families, walk-ins (ID photocopies, notes, photos, gifts)
 - **School & College** — any institution order
 - **Business** — visiting cards, flyers, banners, stationery
 - **Wedding** — invitations and save-the-dates

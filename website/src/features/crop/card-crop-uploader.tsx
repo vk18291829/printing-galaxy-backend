@@ -16,7 +16,7 @@ import { loadCropSource, PdfPasswordError, type CropSource } from './load-source
 
 type Side = 'front' | 'back';
 
-/** PVC card trim size at print resolution. */
+/** ID card trim size at print resolution. */
 const CARD: CropOutput = { widthMm: 86, heightMm: 54, dpi: 300 };
 
 interface SlotState {

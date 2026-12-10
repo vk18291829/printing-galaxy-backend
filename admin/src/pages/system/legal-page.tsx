@@ -6,49 +6,37 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useIsAdmin } from '@/features/auth/auth-store';
-import { POLICY_PAGES, policyUrl, RISK_BADGE, useLegalOverview } from '@/features/legal/legal';
+import { formatLegalDate, LangSwitch, pick, useLegalText } from '@/features/legal/lang';
+import { POLICY_PATHS, policyUrl, RISK_BADGE, useLegalOverview } from '@/features/legal/legal';
 import { LEGAL_CHECK_ORDER } from '@/features/legal/order';
 
-const date = (iso?: string) => (iso ? new Date(iso).toLocaleDateString('en-IN', { dateStyle: 'medium' }) : '—');
-
-/** The owner's to-do list from the legal audit (docs/LEGAL.md). */
-const OWNER_CHECKLIST = [
-  'Fill in the registered business name, real address, GSTIN and grievance officer in Settings.',
-  'Stop PVC Aadhaar, PAN and voter ID cards, online and at the counter.',
-  'Print the Content policy and pin it at the counter.',
-  'Keep a folder of proofs: GST certificates for bill books, letters for certificates, publisher declarations for election work.',
-  'Get each school to sign the School data terms once.',
-  'Have a lawyer review the policy pages once, then every year. Have a CA confirm GST and the Shops & Establishments registration.',
-  'Report cyber incidents to CERT-In within 6 hours; tell affected people about a data breach.',
-  'Answer every complaint within 48 hours.',
-];
-
-/** Everything about staying on the right side of the law, in one place for staff and the owner. */
+/** Everything about staying on the right side of the law, in one place for staff and the owner, in English or Hindi. */
 export default function LegalPage() {
   const { data, isLoading, error, refetch } = useLegalOverview();
   const isAdmin = useIsAdmin();
+  const tx = useLegalText();
   if (isLoading) return <PageLoader />;
   if (error || !data) return <ErrorState error={error} onRetry={() => void refetch()} />;
 
+  const date = (iso?: string | null) => (iso ? formatLegalDate(iso, tx.lang) : '—');
   const byCheck = new Map<string, typeof data.products>();
   for (const p of data.products) byCheck.set(p.legalCheck, [...(byCheck.get(p.legalCheck) ?? []), p]);
   const unmarked = (byCheck.get('none') ?? []).filter((p) => p.isActive);
+  const productName = (p: (typeof data.products)[number]) => `${pick(p.name, tx.lang)}${p.isActive ? '' : ` ${tx.hidden}`}`;
 
   return (
     <div className="space-y-6">
-      <PageHeader
-        icon={<IconShieldCheck />}
-        title="Legal & safety"
-        description="Policies, the products that can create legal trouble, and what to check before printing them. Every customer agrees to the policies before ordering, and every order keeps a record of it."
-      />
+      <PageHeader icon={<IconShieldCheck />} title={tx.pageTitle} description={tx.pageDesc} actions={<LangSwitch />} />
 
       {isAdmin && data.shopGaps.length > 0 && (
         <Alert variant="warning">
           <IconAlertTriangle />
-          <AlertTitle>Fill in your shop details: online shops must show them</AlertTitle>
+          <AlertTitle>{tx.gapsTitle}</AlertTitle>
           <AlertDescription>
-            Missing: {data.shopGaps.join(', ')}.{' '}
-            <Link to="/settings" className="font-medium underline">Open Settings</Link>
+            {tx.missing}: {data.shopGaps.map((g) => tx.gaps[g] ?? g).join(', ')}.{' '}
+            <Link to="/settings" className="font-medium underline">
+              {tx.openSettings}
+            </Link>
           </AlertDescription>
         </Alert>
       )}
@@ -57,9 +45,9 @@ export default function LegalPage() {
         <Card className="border-warning/60 bg-warning/5">
           <CardHeader>
             <CardTitle className="flex items-center gap-2">
-              <IconAlertTriangle className="size-5 text-amber-600" /> Orders waiting for a content check ({data.awaitingCheck.length})
+              <IconAlertTriangle className="size-5 text-amber-600" /> {tx.waitingTitle(data.awaitingCheck.length)}
             </CardTitle>
-            <CardDescription>These cannot go to printing until someone checks the content and records it on the order.</CardDescription>
+            <CardDescription>{tx.waitingDesc}</CardDescription>
           </CardHeader>
           <CardContent>
             <ul className="divide-y rounded-xl border bg-card">
@@ -70,7 +58,9 @@ export default function LegalPage() {
                     <span className="text-muted-foreground">{o.customer}</span>
                     <span className="flex flex-wrap gap-1">
                       {o.checks.map((k) => (
-                        <Badge key={k} variant="outline">{data.checks[k]?.label.en ?? k}</Badge>
+                        <Badge key={k} variant="outline">
+                          {data.checks[k] ? pick(data.checks[k].label, tx.lang) : k}
+                        </Badge>
                       ))}
                     </span>
                   </Link>
@@ -85,11 +75,8 @@ export default function LegalPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Products that can create legal trouble</CardTitle>
-              <CardDescription>
-                Customers tick the declaration before ordering (online and at the counter). Items marked “check before printing” are blocked until staff record the content check. Change a
-                product's check in Products &amp; prices.
-              </CardDescription>
+              <CardTitle>{tx.productsTitle}</CardTitle>
+              <CardDescription>{tx.productsDesc}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-4">
               {LEGAL_CHECK_ORDER.map((kind) => {
@@ -98,43 +85,47 @@ export default function LegalPage() {
                 return (
                   <section key={kind} className="space-y-2 rounded-xl border p-4 text-sm">
                     <div className="flex flex-wrap items-center gap-2">
-                      <h3 className="text-base font-semibold">{check.label.en}</h3>
-                      <Badge variant={RISK_BADGE[check.risk]}>{check.risk} risk</Badge>
-                      {check.staffReview && <Badge variant="info">Check before printing</Badge>}
+                      <h3 className="text-base font-semibold">{pick(check.label, tx.lang)}</h3>
+                      <Badge variant={RISK_BADGE[check.risk]}>{tx.risk[check.risk]}</Badge>
+                      {check.staffReview && <Badge variant="info">{tx.checkBefore}</Badge>}
                     </div>
                     <p className="flex flex-wrap gap-1.5">
                       {products.length ? (
                         products.map((p) =>
                           isAdmin ? (
                             <Link key={p._id} to={`/products/${p._id}`}>
-                              <Badge variant={p.isActive ? 'soft' : 'outline'}>{p.name.en}{!p.isActive && ' (hidden)'}</Badge>
+                              <Badge variant={p.isActive ? 'soft' : 'outline'}>{productName(p)}</Badge>
                             </Link>
                           ) : (
-                            <Badge key={p._id} variant={p.isActive ? 'soft' : 'outline'}>{p.name.en}{!p.isActive && ' (hidden)'}</Badge>
+                            <Badge key={p._id} variant={p.isActive ? 'soft' : 'outline'}>
+                              {productName(p)}
+                            </Badge>
                           ),
                         )
                       ) : (
-                        <span className="text-muted-foreground">No products marked yet.</span>
+                        <span className="text-muted-foreground">{tx.noProducts}</span>
                       )}
                     </p>
                     <p>
-                      <span className="font-medium">Customer declares: </span>“{check.declaration.en}”
+                      <span className="font-medium">{tx.customerDeclares} </span>“{pick(check.declaration, tx.lang)}”
                     </p>
                     <div>
-                      <p className="font-medium">Staff check:</p>
+                      <p className="font-medium">{tx.staffCheck}</p>
                       <ul className="list-disc space-y-0.5 pl-5">
                         {check.staffChecks.map((s) => (
-                          <li key={s}>{s}</li>
+                          <li key={s.en}>{pick(s, tx.lang)}</li>
                         ))}
                       </ul>
                     </div>
-                    <p className="text-xs text-muted-foreground">Law: {check.law}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {tx.law}: {check.law}
+                    </p>
                   </section>
                 );
               })}
               {unmarked.length > 0 && (
                 <p className="text-sm text-muted-foreground">
-                  No legal check: {unmarked.map((p) => p.name.en).join(', ')}.
+                  {tx.noCheck}: {unmarked.map((p) => pick(p.name, tx.lang)).join(', ')}.
                 </p>
               )}
             </CardContent>
@@ -143,16 +134,17 @@ export default function LegalPage() {
           <Card>
             <CardHeader>
               <CardTitle className="flex items-center gap-2">
-                <IconGavel className="size-5 text-primary" /> Printing rules
+                <IconGavel className="size-5 text-primary" /> {tx.rulesTitle}
               </CardTitle>
               <CardDescription>
-                Every staff member accepts these. You accepted them on {date(data.rules.acceptedAt)}.
+                {tx.rulesCardDesc(date(data.rules.acceptedAt), tx.every[data.rules.every])}
+                {data.rules.every !== 'change' && data.rules.validUntil && ` ${tx.nextDue(formatLegalDate(data.rules.validUntil, tx.lang, true))}`}
               </CardDescription>
             </CardHeader>
             <CardContent>
               <ol className="list-decimal space-y-1.5 pl-5 text-sm">
                 {data.staffRules.map((r) => (
-                  <li key={r}>{r}</li>
+                  <li key={r.en}>{pick(r, tx.lang)}</li>
                 ))}
               </ol>
             </CardContent>
@@ -162,14 +154,14 @@ export default function LegalPage() {
         <div className="space-y-6">
           <Card>
             <CardHeader>
-              <CardTitle>Policies on the website</CardTitle>
-              <CardDescription>What customers agree to. Version {data.version}.</CardDescription>
+              <CardTitle>{tx.policiesTitle}</CardTitle>
+              <CardDescription>{tx.policiesDesc(data.version)}</CardDescription>
             </CardHeader>
             <CardContent className="space-y-1.5">
-              {POLICY_PAGES.map((p) => (
-                <Button key={p.path} variant="outline" className="w-full justify-between" asChild>
-                  <a href={policyUrl(p.path)} target="_blank" rel="noreferrer">
-                    {p.label} <IconExternalLink />
+              {POLICY_PATHS.map((path) => (
+                <Button key={path} variant="outline" className="w-full justify-between" asChild>
+                  <a href={policyUrl(path)} target="_blank" rel="noreferrer">
+                    {tx.policies[path]} <IconExternalLink />
                   </a>
                 </Button>
               ))}
@@ -178,15 +170,17 @@ export default function LegalPage() {
 
           <Card>
             <CardHeader>
-              <CardTitle>Files are deleted automatically</CardTitle>
+              <CardTitle>{tx.filesTitle}</CardTitle>
             </CardHeader>
             <CardContent className="space-y-1 text-sm">
-              <p>ID documents: {data.retention.idDocumentDays} days after the order is completed.</p>
-              <p>Other order files and proofs: {data.retention.orderFileDays} days after the order is completed.</p>
-              <p>Uploads never used in an order: 48 hours.</p>
+              <p>{tx.filesId(data.retention.idDocumentDays)}</p>
+              <p>{tx.filesOther(data.retention.orderFileDays)}</p>
+              <p>{tx.filesUnused}</p>
               {isAdmin && (
                 <p className="pt-1">
-                  <Link to="/settings" className="font-medium underline">Change in Settings</Link>
+                  <Link to="/settings" className="font-medium underline">
+                    {tx.changeSettings}
+                  </Link>
                 </p>
               )}
             </CardContent>
@@ -195,7 +189,7 @@ export default function LegalPage() {
           {isAdmin && data.staff && (
             <Card>
               <CardHeader>
-                <CardTitle>Staff who accepted the rules</CardTitle>
+                <CardTitle>{tx.staffTitle}</CardTitle>
               </CardHeader>
               <CardContent>
                 <ul className="divide-y text-sm">
@@ -209,7 +203,7 @@ export default function LegalPage() {
                           <IconCircleCheck /> {date(u.rulesAcceptedAt)}
                         </Badge>
                       ) : (
-                        <Badge variant={u.role === 'delivery' ? 'outline' : 'warning'}>{u.role === 'delivery' ? 'Not needed' : 'Not yet'}</Badge>
+                        <Badge variant={u.role === 'delivery' ? 'outline' : 'warning'}>{u.role === 'delivery' ? tx.notNeeded : tx.notYet}</Badge>
                       )}
                     </li>
                   ))}
@@ -221,12 +215,12 @@ export default function LegalPage() {
           {isAdmin && (
             <Card>
               <CardHeader>
-                <CardTitle>Owner checklist</CardTitle>
-                <CardDescription>From the legal audit. Have a lawyer confirm it.</CardDescription>
+                <CardTitle>{tx.checklistTitle}</CardTitle>
+                <CardDescription>{tx.checklistDesc}</CardDescription>
               </CardHeader>
               <CardContent>
                 <ol className="list-decimal space-y-1.5 pl-5 text-sm">
-                  {OWNER_CHECKLIST.map((c) => (
+                  {tx.checklist.map((c) => (
                     <li key={c}>{c}</li>
                   ))}
                 </ol>

@@ -1,5 +1,6 @@
 import {
   IconCamera,
+  IconChevronRight,
   IconDownload,
   IconFileSpreadsheet,
   IconId,
@@ -7,13 +8,14 @@ import {
   IconPencil,
   IconPlus,
   IconSearch,
+  IconSitemap,
   IconTrash,
   IconUser,
   IconUsers,
 } from '@tabler/icons-react';
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate } from 'react-router';
+import { Link, useNavigate } from 'react-router';
 import { toast } from 'sonner';
 import { PageBanner } from '@/components/common/page-banner';
 import { confirmAction } from '@/components/common/confirm-dialog';
@@ -28,6 +30,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { rosterExportUrl, useDeletePerson, useRoster, type Person, type PersonKind } from '@/features/roster/api';
 import { ImportDialog } from '@/features/roster/import-dialog';
 import { PersonDialog } from '@/features/roster/person-dialog';
+import { PersonThumb } from '@/features/roster/person-thumb';
 import { PhotoDialog } from '@/features/roster/photo-dialog';
 import { ShareLinkDialog } from '@/features/roster/share-link-dialog';
 import { useDocumentTitle } from '@/hooks/use-document-title';
@@ -37,24 +40,42 @@ import { cn } from '@/lib/utils';
 
 const ALL = '__all';
 
-function Thumb({ person, onClick, className }: { person: Person; onClick: () => void; className?: string }) {
+/** The two ways to add students: a spreadsheet for everyone at once, or class by class by hand. */
+function AddWays({ onUpload, onLink }: { onUpload: () => void; onLink: () => void }) {
   const { t } = useTranslation();
+  const ways = [
+    { icon: <IconFileSpreadsheet />, title: t('roster.ways.uploadTitle'), desc: t('roster.ways.uploadDesc'), onClick: onUpload },
+    { icon: <IconSitemap />, title: t('roster.ways.manualTitle'), desc: t('roster.ways.manualDesc'), to: '/institution/students/classes' },
+    { icon: <IconLink />, title: t('roster.ways.linkTitle'), desc: t('roster.ways.linkDesc'), onClick: onLink },
+  ];
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-label={t(person.hasPhoto ? 'roster.changePhoto' : 'roster.addPhoto', { name: person.name })}
-      className={cn(
-        'group relative grid aspect-[3/4] w-10 shrink-0 place-items-center overflow-hidden rounded-md shadow-card',
-        person.hasPhoto ? 'bg-muted' : 'border-dashed border-primary/50 bg-primary/5 text-primary',
-        className,
-      )}
-    >
-      {person.photoUrl ? <img src={person.photoUrl} alt="" loading="lazy" className="size-full object-cover" /> : <IconCamera className="size-4" />}
-      <span className="absolute inset-0 hidden place-items-center bg-black/40 text-white group-hover:grid">
-        <IconCamera className="size-4" />
-      </span>
-    </button>
+    <section className="mb-6" aria-labelledby="add-ways">
+      <h2 id="add-ways" className="mb-2 text-sm font-semibold text-brand-navy">{t('roster.ways.title')}</h2>
+      <div className="grid gap-3 md:grid-cols-3">
+        {ways.map((w) => {
+          const body = (
+            <>
+              <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/8 text-primary [&_svg]:size-6">{w.icon}</span>
+              <span className="min-w-0 flex-1">
+                <span className="block font-semibold text-brand-navy">{w.title}</span>
+                <span className="block text-sm text-muted-foreground">{w.desc}</span>
+              </span>
+              <IconChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </>
+          );
+          const cls = 'flex w-full items-center gap-3 rounded-2xl border bg-card p-4 text-left transition-colors hover:border-primary/40 hover:bg-primary/5';
+          return w.to ? (
+            <Link key={w.title} to={w.to} className={cls}>
+              {body}
+            </Link>
+          ) : (
+            <button key={w.title} type="button" onClick={w.onClick} className={cls}>
+              {body}
+            </button>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 
@@ -154,6 +175,14 @@ export default function StudentsPage() {
           </Button>
         </>}
       />
+
+      {!isStaff && <AddWays onUpload={() => setImporting(true)} onLink={() => setSharing(true)} />}
+      <p className="-mt-3 mb-6 text-sm text-muted-foreground">
+        {t('roster.ways.formFirst')}{' '}
+        <Link to={`/institution/students/form${isStaff ? '?kind=staff' : ''}`} className="font-medium text-primary underline">
+          {t('form.title')}
+        </Link>
+      </p>
 
       <div className="mb-5 inline-flex rounded-xl shadow-card bg-muted/40 p-1" role="tablist">
         {(['student', 'staff'] as const).map((k) => (
@@ -290,7 +319,7 @@ export default function StudentsPage() {
                 {shown.map((p) => (
                   <TableRow key={p._id}>
                     <TableCell className="py-1.5">
-                      <Thumb person={p} onClick={() => setPhotoFor(p._id)} />
+                      <PersonThumb person={p} onClick={() => setPhotoFor(p._id)} />
                     </TableCell>
                     <TableCell className="font-mono text-xs font-semibold">{p.code}</TableCell>
                     <TableCell className="font-semibold text-brand-navy">{p.name}</TableCell>
@@ -325,7 +354,7 @@ export default function StudentsPage() {
           <ul className="space-y-2 md:hidden">
             {shown.map((p) => (
               <li key={p._id} className="flex items-center gap-3 rounded-xl shadow-card bg-card p-2.5">
-                <Thumb person={p} onClick={() => setPhotoFor(p._id)} className="w-12" />
+                <PersonThumb person={p} onClick={() => setPhotoFor(p._id)} className="w-12" />
                 <button type="button" className="min-w-0 flex-1 text-left" onClick={() => setEditing(p)}>
                   <p className="truncate font-semibold text-brand-navy">{p.name}</p>
                   <p className="truncate text-xs text-muted-foreground">{[place(p), p.fatherName].filter(Boolean).join(' · ')}</p>
@@ -347,7 +376,7 @@ export default function StudentsPage() {
       {editing && <PersonDialog kind={kind} person={editing === 'new' ? null : editing} onClose={() => setEditing(null)} />}
       {importing && <ImportDialog kind={kind} onClose={() => setImporting(false)} />}
       {sharing && (
-        <ShareLinkDialog kind={kind} cls={cls !== ALL ? cls : undefined} section={cls !== ALL && section !== ALL ? section : undefined} onClose={() => setSharing(false)} />
+        <ShareLinkDialog kind={kind} modes={['self', 'photos']} cls={cls !== ALL ? cls : undefined} section={cls !== ALL && section !== ALL ? section : undefined} onClose={() => setSharing(false)} />
       )}
       {photoFor && <PhotoDialog people={shown.length ? shown : people} personId={photoFor} onPersonChange={setPhotoFor} onClose={() => setPhotoFor(null)} />}
     </div>

@@ -181,4 +181,6 @@ export interface Settings extends Omit<PublicSettings, 'shop' | 'tax'> {
   tax: PublicSettings['tax'] & { sacCode: string };
   sensitiveRetentionDays: number;
   orderFileRetentionDays?: number;
+  /** How often staff accept the printing rules again. */
+  rulesReconfirm?: 'daily' | 'weekly' | 'change';
 }

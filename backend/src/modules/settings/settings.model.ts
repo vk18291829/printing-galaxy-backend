@@ -1,4 +1,5 @@
 import { Schema, model, type InferSchemaType } from 'mongoose';
+import { RULES_RECONFIRM } from '@/modules/legal/legal-checks';
 
 const sub = <T extends Schema>(schema: T) => ({ type: schema, required: true, default: () => ({}) });
 
@@ -80,6 +81,8 @@ const settingsSchema = new Schema(
     sensitiveRetentionDays: { type: Number, default: 30, min: 1, max: 365 },
     /** Days to keep other order files (photos, designs, proofs) after an order is completed. */
     orderFileRetentionDays: { type: Number, default: 90, min: 7, max: 730 },
+    /** How often staff accept the printing rules again: daily, weekly, or only when they change. */
+    rulesReconfirm: { type: String, enum: RULES_RECONFIRM, default: 'weekly' },
   },
   { timestamps: true, toJSON: { versionKey: false } },
 );

@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { RULES_RECONFIRM } from '@/modules/legal/legal-checks';
 import { z } from 'zod';
 import { requireAdmin } from '@/middleware/auth';
 import { validate } from '@/middleware/validate';
@@ -59,6 +60,7 @@ const settingsSchema = z.object({
   }),
   sensitiveRetentionDays: z.coerce.number().int().min(1).max(365),
   orderFileRetentionDays: z.coerce.number().int().min(7).max(730).optional(),
+  rulesReconfirm: z.enum(RULES_RECONFIRM).optional(),
 });
 
 adminSettingsRouter.get('/', async (_req, res) => {

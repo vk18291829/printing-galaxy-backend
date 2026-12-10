@@ -19,6 +19,7 @@ const CategoriesPage = lazy(() => import('@/pages/catalog/categories-page'));
 const InstitutionsPage = lazy(() => import('@/pages/institutions/institutions-page'));
 const InstitutionDetailPage = lazy(() => import('@/pages/institutions/institution-detail-page'));
 const InstitutionRosterPage = lazy(() => import('@/pages/institutions/institution-roster-page'));
+const InstitutionRosterSetupPage = lazy(() => import('@/pages/institutions/institution-roster-setup-page'));
 const CustomersPage = lazy(() => import('@/pages/people/customers-page'));
 const StaffPage = lazy(() => import('@/pages/people/staff-page'));
 const SettingsPage = lazy(() => import('@/pages/system/settings-page'));
@@ -78,6 +79,7 @@ const routes: RouteObject[] = [
       { path: 'institutions', element: page(<InstitutionsPage />) },
       { path: 'institutions/:id', element: page(<InstitutionDetailPage />) },
       { path: 'institutions/:id/students', element: page(<InstitutionRosterPage />) },
+      { path: 'institutions/:id/students/setup', element: page(<InstitutionRosterSetupPage />) },
       { path: 'customers', element: page(<CustomersPage />) },
       { path: 'staff', element: page(<StaffPage />, true) },
       { path: 'settings', element: page(<SettingsPage />, true) },

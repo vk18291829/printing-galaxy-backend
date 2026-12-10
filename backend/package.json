@@ -14,7 +14,7 @@
     "seed:catalog": "tsx --env-file-if-exists=.env scripts/seed-catalog.ts",
     "split-audiences": "tsx --env-file-if-exists=.env scripts/split-audiences.ts",
     "sample-images": "tsx --env-file-if-exists=.env scripts/sample-images.ts",
-    "retire-pvc": "tsx --env-file-if-exists=.env scripts/retire-pvc.ts",
+    "remove-pvc": "tsx --env-file-if-exists=.env scripts/remove-pvc.ts",
     "legal-checks": "tsx --env-file-if-exists=.env scripts/legal-checks.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

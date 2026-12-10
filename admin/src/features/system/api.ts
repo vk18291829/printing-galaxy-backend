@@ -43,8 +43,18 @@ export interface MoneyLog {
   razorpayRefundId?: string;
   order?: { _id: string; orderNumber: string };
   recordedBy?: { _id: string; name: string };
+  /** How the payment was confirmed, first one first. */
+  confirmations?: { via: ConfirmSource; at: string }[];
   createdAt: string;
 }
+
+/**
+ * checkout  – the backend checked Razorpay's signature when the customer paid
+ * webhook   – Razorpay's server confirmed it (signed webhook)
+ * reconcile – the backend asked Razorpay directly (browser closed or webhook missed)
+ * staff     – recorded by staff at the counter
+ */
+export type ConfirmSource = 'checkout' | 'webhook' | 'reconcile' | 'staff';
 
 export function useSystemOverview() {
   return useQuery({

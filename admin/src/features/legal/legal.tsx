@@ -17,26 +17,24 @@ import { api, getErrorMessage } from '@/lib/api-client';
 import { cn } from '@/lib/utils';
 import type { AdminOrder } from '@/types/admin';
 import type { LegalCheck, LegalCheckKind, LocalizedString, ProductLegalCheck } from '@/types/api';
+import { formatLegalDate, LangSwitch, pick, useLegalText } from './lang';
 
 /** The website's policy pages, linked from the admin panel so staff can read what customers read. */
-export const POLICY_PAGES = [
-  { label: 'Terms of service', path: '/terms' },
-  { label: 'Privacy policy', path: '/privacy' },
-  { label: 'Refund and cancellation', path: '/refund-policy' },
-  { label: 'Shipping and delivery', path: '/shipping-policy' },
-  { label: 'Content policy (what we refuse to print)', path: '/content-policy' },
-  { label: 'School data terms', path: '/institution-terms' },
-] as const;
+export const POLICY_PATHS = ['/terms', '/privacy', '/refund-policy', '/shipping-policy', '/content-policy', '/institution-terms'] as const;
 
 export const policyUrl = (path: string) => `${WEBSITE_URL.replace(/\/$/, '')}${path}`;
+
+/** How often staff accept the printing rules again (set by the owner in Settings). */
+export type RulesReconfirm = 'daily' | 'weekly' | 'change';
 
 export interface LegalOverview {
   version: string;
   checks: Record<LegalCheckKind, LegalCheck>;
-  staffRules: string[];
-  rules: { acceptedAt?: string; version?: string; current: boolean };
+  staffRules: LocalizedString[];
+  rules: { acceptedAt?: string; version?: string; current: boolean; every: RulesReconfirm; validUntil: string | null };
   products: { _id: string; name: LocalizedString; slug: string; legalCheck: ProductLegalCheck; isActive: boolean }[];
   awaitingCheck: { _id: string; orderNumber: string; customer?: string; createdAt: string; checks: LegalCheckKind[] }[];
+  /** Codes of shop details the website is missing, e.g. 'address'. */
   shopGaps: string[];
   retention: { idDocumentDays: number; orderFileDays: number };
   /** Owner only. */
@@ -48,6 +46,8 @@ export function useLegalOverview() {
     queryKey: ['legal-overview'],
     queryFn: async () => (await api.get<LegalOverview>('/admin/legal')).data,
     staleTime: 60_000,
+    // A panel left open overnight asks again when the day or week is up.
+    refetchInterval: 10 * 60_000,
   });
 }
 
@@ -67,56 +67,69 @@ export const isLegalCheck = (kind: string | undefined | null): kind is LegalChec
 export const RISK_BADGE = { high: 'destructive', medium: 'warning' } as const;
 
 /**
- * Staff and the owner accept the printing rules before working in the panel, and again whenever
- * the rules change. Riders do not print, so they are not asked.
+ * Staff and the owner accept the printing rules before working in the panel: once a day, once a
+ * week or only when the rules change, as the owner chooses in Settings. Riders do not print, so
+ * they are not asked.
  */
 export function RulesGate() {
   const user = useAuthStore((s) => s.user);
   const staffMember = user?.role === 'staff' || user?.role === 'admin';
   const { data } = useLegalOverview();
   const accept = useAcceptRules();
+  const tx = useLegalText();
   const [read, setRead] = useState(false);
   if (!staffMember || !data || data.rules.current) return null;
+  const changed = data.rules.acceptedAt && data.rules.version !== data.version;
 
   return (
     <Dialog open>
       <DialogContent
         showCloseButton={false}
-        className="sm:max-w-xl"
+        className="max-h-[92dvh] overflow-y-auto sm:max-w-xl"
         onEscapeKeyDown={(e) => e.preventDefault()}
         onInteractOutside={(e) => e.preventDefault()}
       >
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <IconGavel className="size-5 text-primary" /> Printing rules
-          </DialogTitle>
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <DialogTitle className="flex items-center gap-2">
+              <IconGavel className="size-5 text-primary" /> {tx.rulesTitle}
+            </DialogTitle>
+            <LangSwitch />
+          </div>
           <DialogDescription>
-            A printer can be held responsible for what it prints. Please read and accept these rules before you start.
-            {data.rules.acceptedAt && ' The rules changed since you last accepted them.'}
+            {tx.rulesIntro} {changed ? tx.rulesAgain.change : data.rules.every !== 'change' && tx.rulesAgain[data.rules.every]}
           </DialogDescription>
         </DialogHeader>
         <ol className="list-decimal space-y-1.5 pl-5 text-sm">
           {data.staffRules.map((rule) => (
-            <li key={rule}>{rule}</li>
+            <li key={rule.en}>{pick(rule, tx.lang)}</li>
           ))}
         </ol>
         <p className="text-sm text-muted-foreground">
-          The full list is in the{' '}
+          {tx.rulesFull}{' '}
           <a href={policyUrl('/content-policy')} target="_blank" rel="noreferrer" className="font-medium text-foreground underline">
-            Content policy
+            {tx.contentPolicy}
           </a>{' '}
-          and on the Legal & safety page.
+          {tx.rulesFullEnd}
         </p>
         <label htmlFor="rules-read" className={cn('flex items-start gap-2.5 rounded-xl border p-3 text-sm', read && 'border-success/40 bg-success/5')}>
           <Checkbox id="rules-read" checked={read} onCheckedChange={(v) => setRead(v === true)} className="mt-0.5" />
-          I have read these rules and will follow them. When in doubt, I will not print and will ask the owner.
+          {tx.rulesTick}
         </label>
         <DialogFooter>
           <Button
             disabled={!read || accept.isPending}
-            onClick={() => accept.mutate(undefined, { onSuccess: () => toast.success('Thank you. Rules accepted.'), onError: (e) => toast.error(getErrorMessage(e)) })}
+            onClick={() =>
+              accept.mutate(undefined, {
+                onSuccess: () => {
+                  setRead(false);
+                  toast.success(tx.rulesThanks);
+                },
+                onError: (e) => toast.error(getErrorMessage(e)),
+              })
+            }
           >
-            {accept.isPending && <Spinner className="size-4 text-current" />} Accept and continue
+            {accept.isPending && <Spinner className="size-4 text-current" />} {tx.rulesAccept}
           </Button>
         </DialogFooter>
       </DialogContent>
@@ -144,11 +157,20 @@ export function CounterConsent({
   who?: 'customer' | 'school';
 }) {
   const { data } = useLegalOverview();
-  const party = who === 'school' ? 'The school' : 'The customer';
+  const tx = useLegalText();
+  const school = who === 'school';
+  const link = (path: string, label: string) => (
+    <a href={policyUrl(path)} target="_blank" rel="noreferrer" className="underline">
+      {label}
+    </a>
+  );
   return (
     <fieldset className="space-y-2">
-      <legend className="mb-1 flex items-center gap-1.5 text-sm font-semibold">
-        <IconShieldCheck className="size-4 text-primary" /> {party} confirmed
+      <legend className="mb-1 flex w-full flex-wrap items-center justify-between gap-2 text-sm font-semibold">
+        <span className="flex items-center gap-1.5">
+          <IconShieldCheck className="size-4 text-primary" /> {school ? tx.schoolConfirmed : tx.customerConfirmed}
+        </span>
+        <LangSwitch className="text-xs" />
       </legend>
       {kinds.map((kind) => {
         const check = data?.checks[kind];
@@ -157,8 +179,8 @@ export function CounterConsent({
           <label key={kind} htmlFor={`consent-${kind}`} className={cn('flex items-start gap-2.5 rounded-xl border p-3 text-sm', on ? 'border-success/40 bg-success/5' : 'border-warning/50 bg-warning/5')}>
             <Checkbox id={`consent-${kind}`} checked={on} onCheckedChange={(v) => onChange(v === true ? [...value, kind] : value.filter((k) => k !== kind))} className="mt-0.5" />
             <span className="min-w-0">
-              <span className="font-medium">{check?.label.en ?? kind}: </span>
-              {check?.declaration.en}
+              <span className="font-medium">{check ? pick(check.label, tx.lang) : kind}: </span>
+              {pick(check?.declaration, tx.lang)}
             </span>
           </label>
         );
@@ -166,29 +188,27 @@ export function CounterConsent({
       <label htmlFor="consent-terms" className={cn('flex items-start gap-2.5 rounded-xl border p-3 text-sm', terms ? 'border-success/40 bg-success/5' : 'bg-secondary/40')}>
         <Checkbox id="consent-terms" checked={terms} onCheckedChange={(v) => onTerms(v === true)} className="mt-0.5" />
         <span>
-          {party} agrees to the{' '}
-          <a href={policyUrl('/terms')} target="_blank" rel="noreferrer" className="underline">Terms</a>,{' '}
-          <a href={policyUrl('/content-policy')} target="_blank" rel="noreferrer" className="underline">Content policy</a> and{' '}
-          <a href={policyUrl('/refund-policy')} target="_blank" rel="noreferrer" className="underline">Refund policy</a>
-          {who === 'school' && (
+          {tx.agreesTo(school ? tx.theSchool : tx.theCustomer)} {link('/terms', tx.terms)}, {link('/content-policy', tx.contentPolicy)}
+          {school ? ', ' : ` ${tx.and} `}
+          {link('/refund-policy', tx.refundPolicy)}
+          {school && (
             <>
-              , and the{' '}
-              <a href={policyUrl('/institution-terms')} target="_blank" rel="noreferrer" className="underline">School data terms</a>
+              {' '}
+              {tx.and} {link('/institution-terms', tx.schoolTerms)}
             </>
           )}
-          .
+          {tx.lang === 'hi' ? '।' : '.'}
         </span>
       </label>
     </fieldset>
   );
 }
 
-const CHANNEL = { online: 'online, by the customer', counter: 'at the counter, recorded by staff', staff: 'by phone or email, recorded by staff' } as const;
-
 /** Order page: what the customer agreed to, and the content check staff do before printing. */
 export function OrderLegalCard({ order }: { order: AdminOrder }) {
   const { data } = useLegalOverview();
   const review = useLegalReview(order._id);
+  const tx = useLegalText();
   const [note, setNote] = useState('');
   const kinds = [...new Set(order.items.map((i) => i.legalCheck).filter(isLegalCheck))];
   const needsReview = kinds.some((k) => data?.checks[k]?.staffReview);
@@ -199,25 +219,24 @@ export function OrderLegalCard({ order }: { order: AdminOrder }) {
   return (
     <Card id="legal" className={cn('scroll-mt-20', pending && 'border-warning/60 bg-warning/5')}>
       <CardHeader>
-        <CardTitle className="flex items-center justify-between gap-2">
+        <CardTitle className="flex flex-wrap items-center justify-between gap-2">
           <span className="flex items-center gap-2">
-            <IconShieldCheck className="size-5 text-primary" /> Legal check
+            <IconShieldCheck className="size-5 text-primary" /> {tx.legalCheck}
           </span>
           {needsReview &&
             (order.legalReview ? (
               <Badge variant="success">
-                <IconCircleCheck /> Checked
+                <IconCircleCheck /> {tx.checked}
               </Badge>
             ) : (
               <Badge variant="warning">
-                <IconAlertTriangle /> Check before printing
+                <IconAlertTriangle /> {tx.checkBefore}
               </Badge>
             ))}
         </CardTitle>
-        <CardDescription>
-          {pending
-            ? 'This order has items that can create legal trouble. Check the content below before printing: the order cannot go to printing until you do.'
-            : 'What the customer agreed to, and the content check for risky items.'}
+        <CardDescription className="space-y-2">
+          <span className="block">{pending ? tx.pendingDesc : tx.doneDesc}</span>
+          <LangSwitch className="text-xs" />
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4 text-sm">
@@ -227,68 +246,78 @@ export function OrderLegalCard({ order }: { order: AdminOrder }) {
           return (
             <div key={kind} className="space-y-1.5 rounded-xl border p-3">
               <p className="flex flex-wrap items-center gap-2 font-semibold">
-                {check.label.en}
-                <Badge variant={RISK_BADGE[check.risk]}>{check.risk} risk</Badge>
+                {pick(check.label, tx.lang)}
+                <Badge variant={RISK_BADGE[check.risk]}>{tx.risk[check.risk]}</Badge>
               </p>
               <ul className="list-disc space-y-1 pl-5">
                 {check.staffChecks.map((s) => (
-                  <li key={s}>{s}</li>
+                  <li key={s.en}>{pick(s, tx.lang)}</li>
                 ))}
               </ul>
-              <p className="text-xs text-muted-foreground">Law: {check.law}</p>
+              <p className="text-xs text-muted-foreground">
+                {tx.law}: {check.law}
+              </p>
             </div>
           );
         })}
 
         {order.consent ? (
           <div className="space-y-1.5">
-            <p className="font-medium">Customer's agreement</p>
+            <p className="font-medium">{tx.agreement}</p>
             <p className="text-muted-foreground">
-              Agreed {CHANNEL[order.consent.channel]} on {new Date(order.consent.acceptedAt).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })} · policy version {order.consent.version}
+              {tx.agreedOn(tx.channel[order.consent.channel], formatLegalDate(order.consent.acceptedAt, tx.lang, true), order.consent.version)}
             </p>
             {order.consent.declarations.length > 0 && (
               <ul className="list-disc space-y-1 pl-5">
                 {order.consent.declarations.map((d) => (
-                  <li key={d.kind}>“{d.text}”</li>
+                  // The stored wording is what was agreed; show it as recorded, with the Hindi alongside.
+                  <li key={d.kind}>
+                    “{d.text}”
+                    {tx.lang === 'hi' && data?.checks[d.kind]?.declaration.hi && (
+                      <span className="block text-muted-foreground">{data.checks[d.kind].declaration.hi}</span>
+                    )}
+                  </li>
                 ))}
               </ul>
             )}
           </div>
         ) : (
-          <p className="text-muted-foreground">No agreement on record (order placed before consent was recorded).</p>
+          <p className="text-muted-foreground">{tx.noAgreement}</p>
         )}
 
         {order.legalReview ? (
           <div className="rounded-xl border border-success/40 bg-success/5 p-3">
-            <p className="font-medium">
-              Checked by {order.legalReview.byName ?? 'staff'} on {new Date(order.legalReview.at).toLocaleString('en-IN', { dateStyle: 'medium', timeStyle: 'short' })}
-            </p>
+            <p className="font-medium">{tx.checkedBy(order.legalReview.byName ?? 'staff', formatLegalDate(order.legalReview.at, tx.lang, true))}</p>
             {order.legalReview.note && <p className="text-muted-foreground">{order.legalReview.note}</p>}
           </div>
         ) : (
           pending && (
             <div className="space-y-2">
-              <Textarea
-                value={note}
-                onChange={(e) => setNote(e.target.value)}
-                maxLength={500}
-                rows={3}
-                placeholder="What did you check? e.g. “Saw the school's letterhead”, “GST certificate copied”, “Read the flyer: no election or illegal claims”"
-              />
+              <Textarea value={note} onChange={(e) => setNote(e.target.value)} maxLength={500} rows={3} placeholder={tx.notePlaceholder} />
               <Button
                 className="w-full"
                 disabled={note.trim().length < 5 || review.isPending}
                 onClick={() =>
                   review.mutate(
                     { note: note.trim() },
-                    { onSuccess: () => { setNote(''); toast.success('Content check recorded. The order can go to printing.'); }, onError: (e) => toast.error(getErrorMessage(e)) },
+                    {
+                      onSuccess: () => {
+                        setNote('');
+                        toast.success(tx.reviewDone);
+                      },
+                      onError: (e) => toast.error(getErrorMessage(e)),
+                    },
                   )
                 }
               >
-                {review.isPending && <Spinner className="size-4 text-current" />} I checked it: safe to print
+                {review.isPending && <Spinner className="size-4 text-current" />} {tx.safeToPrint}
               </Button>
               <p className="text-xs text-muted-foreground">
-                Not safe? Cancel the order with a reason and refund it. See <Link to="/legal" className="underline">Legal & safety</Link>.
+                {tx.notSafe}{' '}
+                <Link to="/legal" className="underline">
+                  {tx.legalSafety}
+                </Link>
+                .
               </p>
             </div>
           )
@@ -302,6 +331,7 @@ export function OrderLegalCard({ order }: { order: AdminOrder }) {
 export function LegalAlerts() {
   const { data } = useLegalOverview();
   const isOwner = useAuthStore((s) => s.user?.role === 'admin');
+  const tx = useLegalText();
   if (!data) return null;
   const gaps = isOwner ? data.shopGaps : [];
   if (!data.awaitingCheck.length && !gaps.length) return null;
@@ -309,13 +339,13 @@ export function LegalAlerts() {
     <Link to="/legal" className="flex items-start gap-3 rounded-2xl border border-warning/50 bg-warning/8 p-4 text-sm hover:bg-warning/12">
       <IconAlertTriangle className="mt-0.5 size-5 shrink-0 text-amber-600" />
       <span className="space-y-0.5">
-        {data.awaitingCheck.length > 0 && (
-          <span className="block font-semibold">
-            {data.awaitingCheck.length} order{data.awaitingCheck.length > 1 ? 's' : ''} waiting for a content check before printing
+        {data.awaitingCheck.length > 0 && <span className="block font-semibold">{tx.waiting(data.awaitingCheck.length)}</span>}
+        {gaps.length > 0 && (
+          <span className="block">
+            {tx.gapsLine}: {gaps.map((g) => tx.gaps[g] ?? g).join(', ')}
           </span>
         )}
-        {gaps.length > 0 && <span className="block">Shop details missing on the website: {gaps.join(', ')}</span>}
-        <span className="block text-muted-foreground">Open Legal & safety</span>
+        <span className="block text-muted-foreground">{tx.openLegal}</span>
       </span>
     </Link>
   );

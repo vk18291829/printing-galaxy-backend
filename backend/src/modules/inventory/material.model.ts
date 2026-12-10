@@ -3,7 +3,7 @@ import { Schema, model, type InferSchemaType } from 'mongoose';
 export const MATERIAL_UNITS = ['sheets', 'cards', 'pcs', 'rolls', 'packs', 'ml', 'kg', 'm'] as const;
 export const MOVEMENT_REASONS = ['purchase', 'usage', 'wastage', 'correction'] as const;
 
-/** Consumables the shop prints on: PVC sheets, A4 reams, lamination rolls, ink, key-chain blanks… */
+/** Consumables the shop prints on: card stock, A4 reams, lamination rolls, ink, key-chain blanks… */
 const materialSchema = new Schema(
   {
     name: { type: String, required: true, trim: true },

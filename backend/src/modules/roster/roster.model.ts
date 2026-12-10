@@ -33,6 +33,11 @@ const personSchema = new Schema(
     },
     /** Who added the record: the institution itself or shop staff. */
     addedBy: { type: String, enum: ['institution', 'user'], default: 'institution' },
+    /** The section link a class teacher used to add this student, if any. */
+    addedVia: { type: Schema.Types.ObjectId, ref: 'RosterPhotoLink' },
+    /** Lets a person who filled in their own details add a photo or fix a typo for a short while. */
+    entryKeyHash: { type: String, select: false },
+    entryKeyExpires: { type: Date, select: false },
   },
   { timestamps: true, toJSON: { versionKey: false } },
 );

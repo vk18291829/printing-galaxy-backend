@@ -315,7 +315,7 @@ export default function ProductFormPage() {
                       <SelectContent>
                         <SelectItem value="standard">Standard — instant price</SelectItem>
                         <SelectItem value="design">Design — proof approval</SelectItem>
-                        <SelectItem value="identity">Identity — sensitive PVC card</SelectItem>
+                        <SelectItem value="identity">Identity — sensitive ID document</SelectItem>
                         <SelectItem value="quote">Quote — staff sets price</SelectItem>
                       </SelectContent>
                     </Select>

@@ -399,8 +399,8 @@ const products: ProductSeed[] = [
       category: 'school-works',
       name,
       shortDescription: L(
-        'PVC card with your school logo, name and colours.',
-        'स्कूल के लोगो, नाम और रंगों के साथ पीवीसी कार्ड।',
+        'ID card with your school logo, name and colours.',
+        'स्कूल के लोगो, नाम और रंगों के साथ आईडी कार्ड।',
       ),
       icon,
       unit: 'card',

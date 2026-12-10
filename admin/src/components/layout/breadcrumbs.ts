@@ -21,6 +21,7 @@ const SEGMENT_LABEL: Record<string, string> = {
   inventory: 'Materials & stock',
   'bulk-jobs': 'Bulk card lists',
   students: 'Students & staff',
+  setup: 'Classes, form & links',
   'my-work': 'My work',
   deliveries: 'Deliveries',
   school: 'School order',

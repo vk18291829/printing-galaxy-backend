@@ -13,7 +13,7 @@ export type ProductUnit = (typeof PRODUCT_UNITS)[number];
 /**
  * standard – priced instantly, optional upload
  * design   – personalised item, staff sends a proof before production
- * identity – identity-document PVC card (sensitive uploads)
+ * identity – identity-document photocopy or print (sensitive uploads)
  * quote    – staff quotes the price manually before payment (project files)
  */
 export const PRODUCT_WORKFLOWS = ['standard', 'design', 'identity', 'quote'] as const;

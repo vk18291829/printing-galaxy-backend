@@ -75,7 +75,7 @@ function MaterialDialog({ material, onClose }: { material: Material | 'new'; onC
         <div className="grid gap-4 sm:grid-cols-2">
           <div className="space-y-1.5 sm:col-span-2">
             <Label>Name</Label>
-            <Input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="PVC card sheets (A4, 760 micron)" />
+            <Input value={form.name} onChange={(e) => set('name', e.target.value)} placeholder="Art paper (A4, 300 gsm)" />
           </div>
           <div className="space-y-1.5">
             <Label>Unit</Label>
@@ -290,7 +290,7 @@ export default function InventoryPage() {
     <div>
       <PageHeader icon={<IconBoxSeam />}
         title="Materials & stock"
-        description="PVC sheets, paper, lamination, ink and blanks. Record what comes in and what gets used."
+        description="Paper, card stock, lamination, ink and blanks. Record what comes in and what gets used."
         actions={
           isAdmin && (
             <Button onClick={() => setEditing('new')}>

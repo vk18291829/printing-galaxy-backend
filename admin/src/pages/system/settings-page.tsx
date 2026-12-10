@@ -18,6 +18,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { useSaveSettings, useSettings } from '@/features/management/api';
 import { cn } from '@/lib/utils';
@@ -55,7 +56,7 @@ const SECTION_KEYS: Record<SectionId, (keyof FormValues)[]> = {
   social: ['social'],
   tax: ['tax'],
   delivery: ['delivery', 'payments'],
-  privacy: ['sensitiveRetentionDays', 'orderFileRetentionDays'],
+  privacy: ['sensitiveRetentionDays', 'orderFileRetentionDays', 'rulesReconfirm'],
 };
 
 const SECTION_TITLE: Record<SectionId, string> = {
@@ -174,6 +175,7 @@ export default function SettingsPage() {
             payments: next.payments,
             sensitiveRetentionDays: next.sensitiveRetentionDays,
             orderFileRetentionDays: next.orderFileRetentionDays,
+            rulesReconfirm: next.rulesReconfirm,
           }),
         successTitle: `${SECTION_TITLE[id]} saved`,
       }).then((ok) => {
@@ -324,6 +326,24 @@ export default function SettingsPage() {
               </Field>
               <Field label="Delete other order files and proofs after (days)" hint="Photos, designs and proofs. Keep long enough for reprints; the privacy policy says 90 days">
                 <Input type="number" min={7} max={730} {...register('orderFileRetentionDays', { valueAsNumber: true })} />
+              </Field>
+              <Field label="Ask staff to accept the printing rules again" hint="Staff and the owner see the rules (English or Hindi) and tick them before working in the panel">
+                <Controller
+                  control={control}
+                  name="rulesReconfirm"
+                  render={({ field }) => (
+                    <Select value={field.value ?? 'weekly'} onValueChange={field.onChange} disabled={editing !== 'privacy'}>
+                      <SelectTrigger className="w-full">
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        <SelectItem value="daily">Once a day</SelectItem>
+                        <SelectItem value="weekly">Once a week</SelectItem>
+                        <SelectItem value="change">Only when the rules change</SelectItem>
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
               </Field>
           </Section>
         </div>
