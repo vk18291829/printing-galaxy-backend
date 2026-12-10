@@ -12,7 +12,7 @@ vi.mock('web-push', () => ({
   },
 }));
 
-const { api, bearer, connectTestDb, customerToken, disconnectTestDb, PASSWORD, seedBasics, staffToken, withEnv } = await import('./helpers');
+const { api, bearer, connectTestDb, customerToken, disconnectTestDb, PASSWORD, seedBasics, staffToken, withEnv, CONSENT } = await import('./helpers');
 const { PushSubscriptionModel } = await import('@/modules/push/push.service');
 
 let seed: Awaited<ReturnType<typeof seedBasics>>;
@@ -44,7 +44,7 @@ describe('staff phone notifications', () => {
 
     const customer = await customerToken('9555555555');
     const placed = await api().post('/api/v1/orders').set(bearer(customer))
-      .send({ items: [{ productId: seed.products.studentId._id, quantity: 1, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.studentId._id, quantity: 1, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
 
     await vi.waitFor(() => expect(sent.some((s) => s.endpoint.endsWith('/owner'))).toBe(true));

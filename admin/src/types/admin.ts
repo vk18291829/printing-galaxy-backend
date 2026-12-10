@@ -1,4 +1,4 @@
-import type { Institution, LocalizedString, Order, OrderSegment, OrderStatus, Paginated, PublicSettings, User } from './api';
+import type { Institution, LocalizedString, Order, OrderSegment, OrderStatus, Paginated, PublicSettings, User, LegalReview, OrderConsent } from './api';
 
 export interface AdminOrderListItem extends Omit<Order, 'statusHistory'> {
   assignedTo?: { _id: string; name: string };
@@ -32,6 +32,8 @@ export interface AdminOrder extends Order {
   /** The code itself is never sent to staff. */
   handover?: { wrongAttempts?: number; verifiedAt?: string; overrideReason?: string };
   deliveryAttempts?: number;
+  consent?: OrderConsent;
+  legalReview?: LegalReview;
 }
 
 export interface DashboardData {
@@ -178,4 +180,5 @@ export interface Settings extends Omit<PublicSettings, 'shop' | 'tax'> {
   shop: PublicSettings['shop'] & { state: string };
   tax: PublicSettings['tax'] & { sacCode: string };
   sensitiveRetentionDays: number;
+  orderFileRetentionDays?: number;
 }

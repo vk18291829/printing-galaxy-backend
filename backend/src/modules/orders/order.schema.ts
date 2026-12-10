@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { addressInput, indianPhone, objectId } from '@/common/validation';
 import { ORDER_SEGMENTS } from '@/modules/catalog/segments';
+import { consentInput } from '@/modules/legal/consent';
 import { ORDER_STATUSES, PAYMENT_METHODS, SIZE_UNITS } from './order.model';
 
 export const orderItemInput = z.object({
@@ -35,6 +36,7 @@ export const createOrderSchema = z
     /** Ask the shop for a price instead of placing the order straight away. */
     requestQuote: z.boolean().default(false),
     reference: z.string().trim().max(60).optional(),
+    consent: consentInput,
   })
   .refine((v) => v.fulfilment.method === 'pickup' || v.fulfilment.address, {
     message: 'Delivery address is required',
@@ -56,6 +58,8 @@ export const walkInOrderSchema = z.object({
   amountPaid: z.coerce.number().min(0).default(0),
   paymentProvider: z.enum(['cash', 'upi_counter']).default('cash'),
   internalNote: z.string().trim().max(2000).optional(),
+  /** What the customer confirmed at the counter. */
+  consent: consentInput,
 });
 
 /** Order placed by staff for a school or college, priced from its own price book. */
@@ -68,6 +72,8 @@ export const institutionOrderSchema = z.object({
   reference: z.string().trim().max(60).optional(),
   customerNote: z.string().trim().max(1000).optional(),
   internalNote: z.string().trim().max(2000).optional(),
+  /** What the school confirmed (by phone, email or in person). */
+  consent: consentInput,
 });
 
 export const institutionQuoteSchema = z.object({

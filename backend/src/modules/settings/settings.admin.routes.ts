@@ -58,6 +58,7 @@ const settingsSchema = z.object({
     quotePaymentDays: z.coerce.number().int().min(1).max(30).optional(),
   }),
   sensitiveRetentionDays: z.coerce.number().int().min(1).max(365),
+  orderFileRetentionDays: z.coerce.number().int().min(7).max(730).optional(),
 });
 
 adminSettingsRouter.get('/', async (_req, res) => {

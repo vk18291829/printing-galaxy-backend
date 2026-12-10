@@ -7,7 +7,7 @@ import { NotificationLogModel } from '@/modules/notifications/notification.model
 import { OrderModel } from '@/modules/orders/order.model';
 import { PaymentModel } from '@/modules/payments/payment.model';
 import { setRazorpayClient } from '@/modules/payments/payment.service';
-import { api, bearer, connectTestDb, customerToken, disconnectTestDb, PASSWORD, seedBasics, staffToken, upload, withEnv } from './helpers';
+import { api, bearer, connectTestDb, customerToken, disconnectTestDb, PASSWORD, seedBasics, staffToken, upload, withEnv, CONSENT } from './helpers';
 
 let seed: Awaited<ReturnType<typeof seedBasics>>;
 let customer: string;
@@ -43,6 +43,7 @@ function webhook(payload: object, eventId: string) {
 }
 
 const pickupOrder = (paymentMethod: 'online' | 'counter', quantity = 1) => ({
+  consent: CONSENT,
   items: [{ productId: String(seed.products.studentId._id), quantity, fileIds: [] }],
   fulfilment: { method: 'pickup' },
   paymentMethod,
@@ -93,7 +94,7 @@ describe('idempotent order creation', () => {
 
   it('never lets two orders claim the same uploaded file', async () => {
     const file = await upload(customer, { name: 'aadhaar.jpg', mimeType: 'image/jpeg', bytes: new Uint8Array([0xff, 0xd8, 0xff]), productId: String(seed.products.pvc._id) });
-    const body = { items: [{ productId: String(seed.products.pvc._id), quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' };
+    const body = { consent: CONSENT, items: [{ productId: String(seed.products.pvc._id), quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' };
     const results = await Promise.all([1, 2, 3].map((n) => api().post('/api/v1/orders').set(bearer(customer)).set('Idempotency-Key', `file-race-000${n}`).send(body)));
     expect(results.filter((r) => r.status === 201)).toHaveLength(1);
     expect(results.filter((r) => r.status !== 201).every((r) => [409, 422].includes(r.status))).toBe(true);

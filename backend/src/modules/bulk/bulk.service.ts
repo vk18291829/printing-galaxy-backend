@@ -1,4 +1,5 @@
 import { nanoid } from 'nanoid';
+import { buildConsent, type ConsentInput } from '@/modules/legal/consent';
 import { ApiError } from '@/common/errors';
 import type { AuthContext } from '@/common/types';
 import { logger } from '@/config/logger';
@@ -250,7 +251,7 @@ export async function rerunBulkJob(job: BulkJobDoc, step: 'validate' | 'generate
 export async function placeBulkOrder(
   auth: AuthContext,
   job: BulkJobDoc,
-  input: { fulfilment: { method: 'pickup' | 'delivery'; address?: unknown }; paymentMethod: 'online' | 'counter'; customerNote?: string },
+  input: { fulfilment: { method: 'pickup' | 'delivery'; address?: unknown }; paymentMethod: 'online' | 'counter'; customerNote?: string; consent: ConsentInput },
 ) {
   if (job.status !== 'ready' || !job.output?.file) throw ApiError.conflict('The print sheet is not ready yet');
   const settings = await getSettings();
@@ -273,6 +274,7 @@ export async function placeBulkOrder(
     { requireUploads: false },
   );
   if (!item) throw ApiError.unprocessable('Nothing to order');
+  const consent = buildConsent([item], input.consent, { channel: 'online', by: auth.id, byKind: auth.kind });
   item.files = [job.dataFile, job.photosFile].filter(Boolean) as typeof item.files;
 
   const totals = await computeTotals(item.lineTotal, input.fulfilment.method);
@@ -289,6 +291,7 @@ export async function placeBulkOrder(
     totals,
     payment: { method: input.paymentMethod, status: 'pending', amountPaid: 0 },
     customerNote: input.customerNote,
+    consent,
   }, `bulkjob:${job.id}`);
   if (replayed) return order;
   await FileModel.updateOne({ _id: job.output.file }, { $set: { order: order._id } });

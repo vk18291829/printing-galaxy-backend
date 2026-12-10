@@ -19,6 +19,7 @@ import { DynamicIcon } from '@/components/common/dynamic-icon';
 import { OptionPicker } from '@/components/common/option-picker';
 import { QuantityStepper } from '@/components/common/quantity-stepper';
 import { EmptyState, PageHeader, Spinner } from '@/components/common/states';
+import { CounterConsent, isLegalCheck } from '@/features/legal/legal';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ import { newIdempotencyKey } from '@/lib/api-client';
 import { formatINR, formatNumber, round2, taxIncluded } from '@/lib/format';
 import { en, unitLabel } from '@/lib/l10n';
 import { cn } from '@/lib/utils';
-import type { Product, Quote } from '@/types/api';
+import type { Product, Quote, LegalCheckKind } from '@/types/api';
 
 /** A line's price as last quoted; null while its options are not valid. */
 type LinePrice = Pick<Quote, 'subtotal' | 'unitPrice' | 'units' | 'fixedFees' | 'requiresQuote'> | null;
@@ -380,6 +381,8 @@ export default function WalkInPage() {
   const [paid, setPaid] = useState('');
   const [provider, setProvider] = useState<'cash' | 'upi_counter'>('cash');
   const [note, setNote] = useState('');
+  const [declared, setDeclared] = useState<LegalCheckKind[]>([]);
+  const [termsAgreed, setTermsAgreed] = useState(false);
   // One key per walk-in form: a double click or retry never creates the order twice.
   const orderKey = useRef(newIdempotencyKey());
   const itemsRef = useRef<HTMLDivElement>(null);
@@ -449,6 +452,10 @@ export default function WalkInPage() {
     showLine(line.key);
   };
 
+  // Risky products (certificates, flyers, logos, wedding cards…): the customer confirms each declaration.
+  const legalKinds = [...new Set(active.map((l) => productMap.get(l.productId)?.legalCheck).filter(isLegalCheck))];
+  const consentGiven = termsAgreed && legalKinds.every((k) => declared.includes(k));
+
   const submit = async () => {
     let orderId = '';
     const ok = await confirmAction({
@@ -474,6 +481,7 @@ export default function WalkInPage() {
           paymentProvider: provider,
           // Staff see on the order that a file is still to come.
           internalNote: [filesLater.length ? `File to come from the customer: ${filesLater.join(', ')}` : '', note.trim()].filter(Boolean).join('\n') || undefined,
+          consent: { terms: true, declarations: legalKinds },
         });
         orderId = order._id;
       },
@@ -662,7 +670,10 @@ export default function WalkInPage() {
               <Label>Internal note</Label>
               <Textarea value={note} onChange={(e) => setNote(e.target.value)} className="min-h-16" />
             </div>
-            <Button className="w-full" size="lg" disabled={!name.trim() || !phoneValid || !emailValid || !allValid || create.isPending} onClick={() => void submit()}>
+            {active.length > 0 && (
+              <CounterConsent kinds={legalKinds} value={declared} onChange={setDeclared} terms={termsAgreed} onTerms={setTermsAgreed} />
+            )}
+            <Button className="w-full" size="lg" disabled={!name.trim() || !phoneValid || !emailValid || !allValid || !consentGiven || create.isPending} onClick={() => void submit()}>
               {create.isPending ? <Spinner className="size-4 text-current" /> : <IconReceipt />} Create order
             </Button>
             {filesMissing.length > 0 && (
@@ -670,6 +681,7 @@ export default function WalkInPage() {
                 Add the customer's file for {filesMissing.map((l) => en(productMap.get(l.productId)!.name)).join(', ')}, or tick that it comes later.
               </p>
             )}
+            {active.length > 0 && !consentGiven && <p className="text-xs text-muted-foreground">Read each line to the customer and tick what they confirmed.</p>}
             {!phoneValid && phone.length > 0 && <p className="text-xs text-destructive">Enter a valid 10-digit mobile number.</p>}
           </CardContent>
         </Card>

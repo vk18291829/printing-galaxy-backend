@@ -38,6 +38,7 @@ import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { OrderLegalCard } from '@/features/legal/legal';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -1360,6 +1361,7 @@ function OrderDetail({ order }: { order: AdminOrder }) {
 
       <div className="grid items-start gap-6 *:min-w-0 xl:grid-cols-[minmax(0,1fr)_360px]">
         <div className="space-y-6">
+          <OrderLegalCard order={order} />
           {(order.status === 'quote_pending' || order.status === 'quote_sent') && <QuoteCard order={order} />}
           {order.status === 'ready' && order.fulfilment.method === 'pickup' && <HandoverCard order={order} />}
 

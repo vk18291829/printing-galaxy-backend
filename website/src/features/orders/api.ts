@@ -1,6 +1,6 @@
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { api } from '@/lib/api-client';
-import type { Address, CustomSize, Order, Paginated } from '@/types/api';
+import type { Address, CustomSize, Order, OrderConsentInput, Paginated } from '@/types/api';
 
 export interface CreateOrderInput {
   items: {
@@ -21,6 +21,8 @@ export interface CreateOrderInput {
   /** Ask the shop for a price first; nothing starts until the customer accepts it. */
   requestQuote?: boolean;
   reference?: string;
+  /** Agreement to the terms and the declarations the products need. */
+  consent: OrderConsentInput;
 }
 
 export interface RazorpayOrderResponse {

@@ -34,6 +34,7 @@ import { Textarea } from '@/components/ui/textarea';
 import { useAuthStore } from '@/features/auth/auth-store';
 import type { CartFile } from '@/features/cart/cart-store';
 import { useProducts, useQuote, type QuoteInput } from '@/features/catalog/api';
+import { DeclarationChecks, isLegalCheck } from '@/features/legal/legal';
 import { OptionPicker } from '@/features/catalog/components/option-picker';
 import { PriceTierTable } from '@/features/catalog/components/price-tier-table';
 import { useCreateOrder } from '@/features/orders/api';
@@ -45,7 +46,7 @@ import { newIdempotencyKey } from '@/lib/api-client';
 import { formatINR, formatNumber } from '@/lib/format';
 import { useLocalized } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
-import type { Order, Product, Quote, SizeUnit } from '@/types/api';
+import type { Order, Product, Quote, SizeUnit, LegalCheckKind } from '@/types/api';
 
 type StepId = 'product' | 'size' | 'options' | 'quantity' | 'review';
 
@@ -194,6 +195,7 @@ export default function NewOrderPage() {
   const [method, setMethod] = useState<'pickup' | 'delivery'>('pickup');
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
+  const [declared, setDeclared] = useState<LegalCheckKind[]>([]);
   // One key per order being built, so a double tap or retry never creates two orders.
   const idempotencyKey = useRef(newIdempotencyKey());
 
@@ -290,6 +292,10 @@ export default function NewOrderPage() {
   const canContinue =
     step === 'size' ? customValid : step === 'options' ? Boolean(quote) && !quote?.errors.some((e) => e.code.startsWith('OPTION')) : step === 'quantity' ? quoteValid : true;
 
+  // Products with legal risk (student data, certificates, flyers…) need the school's declaration.
+  const requiredKinds: LegalCheckKind[] = isLegalCheck(quote?.legalCheck ?? product?.legalCheck) ? [(quote?.legalCheck ?? product?.legalCheck) as LegalCheckKind] : [];
+  const allDeclared = requiredKinds.every((k) => declared.includes(k));
+
   const submit = async (asQuote: boolean) => {
     if (!product || !quote) return;
     let created: Order | undefined;
@@ -320,6 +326,7 @@ export default function NewOrderPage() {
           requestQuote: asQuote,
           reference: reference.trim() || undefined,
           customerNote: note.trim() || undefined,
+          consent: { terms: true, declarations: requiredKinds },
         });
       },
     });
@@ -410,11 +417,12 @@ export default function NewOrderPage() {
 
         {step === 'review' && (
           <div className="space-y-2 pt-1">
+            <DeclarationChecks kinds={requiredKinds} value={declared} onChange={setDeclared} />
             <Button
               size="lg"
               variant="brand"
               className="w-full"
-              disabled={!approved || !quoteValid || priceOnRequest || createOrder.isPending}
+              disabled={!approved || !allDeclared || !quoteValid || priceOnRequest || createOrder.isPending}
               onClick={() => void submit(false)}
             >
               <IconCheck /> {t('newOrder.createOrder')}
@@ -423,7 +431,7 @@ export default function NewOrderPage() {
               size="lg"
               variant="outline"
               className="w-full"
-              disabled={!approved || !quoteValid || createOrder.isPending}
+              disabled={!approved || !allDeclared || !quoteValid || createOrder.isPending}
               onClick={() => void submit(true)}
             >
               <IconFileInvoice /> {t('newOrder.getQuote')}

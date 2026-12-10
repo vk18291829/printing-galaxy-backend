@@ -1,6 +1,6 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { NotificationLogModel } from '@/modules/notifications/notification.model';
-import { api, bearer, connectTestDb, customerToken, disconnectTestDb, institutionToken, seedBasics, staffToken } from './helpers';
+import { api, bearer, connectTestDb, customerToken, disconnectTestDb, institutionToken, seedBasics, staffToken, CONSENT } from './helpers';
 
 let seed: Awaited<ReturnType<typeof seedBasics>>;
 let admin: string;
@@ -61,7 +61,7 @@ describe('deliveries', () => {
     const order = await api()
       .post('/api/v1/orders')
       .set(bearer(customer))
-      .send({
+      .send({ consent: CONSENT,
         items: [{ productId: seed.products.studentId._id, quantity: 3, fileIds: [] }],
         fulfilment: { method: 'delivery', address: { line1: '22 Shivaji Nagar', city: 'Jhansi', state: 'Uttar Pradesh', pincode: '284001' } },
         paymentMethod: 'counter',
@@ -139,7 +139,7 @@ describe('reports', () => {
     await api()
       .post('/api/v1/orders')
       .set(bearer(school))
-      .send({ items: [{ productId: seed.products.studentId._id, quantity: 10, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.studentId._id, quantity: 10, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
 
     const due = await api().get('/api/v1/admin/reports/pending-payments').set(bearer(admin)).expect(200);

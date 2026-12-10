@@ -55,7 +55,7 @@ const SECTION_KEYS: Record<SectionId, (keyof FormValues)[]> = {
   social: ['social'],
   tax: ['tax'],
   delivery: ['delivery', 'payments'],
-  privacy: ['sensitiveRetentionDays'],
+  privacy: ['sensitiveRetentionDays', 'orderFileRetentionDays'],
 };
 
 const SECTION_TITLE: Record<SectionId, string> = {
@@ -173,6 +173,7 @@ export default function SettingsPage() {
             delivery: next.delivery,
             payments: next.payments,
             sensitiveRetentionDays: next.sensitiveRetentionDays,
+            orderFileRetentionDays: next.orderFileRetentionDays,
           }),
         successTitle: `${SECTION_TITLE[id]} saved`,
       }).then((ok) => {
@@ -317,9 +318,12 @@ export default function SettingsPage() {
             </div>
           </Section>
 
-          <Section icon={<IconShieldLock />} description="How long identity documents are kept." {...sectionProps('privacy')}>
-              <Field label="Delete identity documents after (days)" hint="Counted from when the order is delivered or picked up">
+          <Section icon={<IconShieldLock />} description="How long customers' files are kept. The privacy policy tells customers these limits." {...sectionProps('privacy')}>
+              <Field label="Delete identity documents after (days)" hint="Counted from when the order is delivered, picked up or cancelled">
                 <Input type="number" min={1} max={365} {...register('sensitiveRetentionDays', { valueAsNumber: true })} />
+              </Field>
+              <Field label="Delete other order files and proofs after (days)" hint="Photos, designs and proofs. Keep long enough for reprints; the privacy policy says 90 days">
+                <Input type="number" min={7} max={730} {...register('orderFileRetentionDays', { valueAsNumber: true })} />
               </Field>
           </Section>
         </div>

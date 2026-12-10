@@ -1,6 +1,8 @@
 import { Router } from 'express';
 import { Types, type FilterQuery } from 'mongoose';
 import { z } from 'zod';
+import { buildConsent } from '@/modules/legal/consent';
+import { LEGAL_VERSION, needsStaffReview } from '@/modules/legal/legal-checks';
 import { ApiError } from '@/common/errors';
 import { idempotencyHeader } from '@/common/idempotency';
 import { escapeRegex, objectId, paginate } from '@/common/validation';
@@ -159,6 +161,7 @@ adminOrdersRouter.post('/institution-order', requirePermission('walkin'), valida
   await assertSchoolProducts(input.items.map((i) => i.productId));
   // Schools hand files over in person or by email, so uploads are optional here.
   const items = await buildItems(input.items, ctx, req.auth, { requireUploads: false });
+  const consent = buildConsent(items, input.consent, { channel: 'staff', by: input.institutionId, byKind: 'institution', recordedBy: req.auth!.id });
   // Custom sizes have no list price, so they always go through a quote the school accepts.
   const quoteRequested = input.requestQuote || items.some((i) => i.customSize);
   const needsQuote = quoteRequested || items.some((i) => i.workflow === 'quote');
@@ -183,6 +186,7 @@ adminOrdersRouter.post('/institution-order', requirePermission('walkin'), valida
     quote: { requested: quoteRequested },
     assignedTo: req.auth!.id,
     internalNote: input.internalNote,
+    consent,
   }, key);
   if (replayed) {
     res.status(200).json(order.toJSON());
@@ -328,6 +332,26 @@ adminOrdersRouter.post(
       idempotencyKey: idempotencyHeader(req),
     });
     res.json(order?.toJSON());
+  },
+);
+
+/**
+ * Staff record that they checked an order's content (certificates, bill books, flyers, logos,
+ * wedding cards…) against the content policy. Needed before such an order can go to printing.
+ */
+adminOrdersRouter.post(
+  '/:id/legal-review',
+  validate({ params: idParams, body: z.object({ note: z.string().trim().min(5, 'Write what you checked (at least 5 characters)').max(500) }) }),
+  async (req, res) => {
+    const order = await loadOrder(req.params.id as string);
+    const staff = await UserModel.findById(req.auth!.id, 'name email rulesVersion').lean();
+    if (staff?.rulesVersion !== LEGAL_VERSION) throw ApiError.forbidden('Read and accept the printing rules first (Legal & safety)');
+    if (!needsStaffReview(order.items)) throw ApiError.badRequest('This order has no items that need a content check');
+    if (TERMINAL_STATUSES.includes(order.status as OrderStatus)) throw ApiError.conflict('This order is already closed');
+    order.legalReview = { at: new Date(), by: staff._id, byName: staff.name || staff.email, note: req.body.note };
+    await order.save();
+    audit(req, { action: 'order.legal_review', entity: 'Order', entityId: order._id, summary: `${order.orderNumber}: content checked`, changes: { note: req.body.note } });
+    res.json(order.toJSON());
   },
 );
 
@@ -524,6 +548,7 @@ adminOrdersRouter.post('/walk-in', requirePermission('walkin'), validate({ body:
   const items = await buildItems(input.items, { audience: 'retail', discountPercent: 0 }, req.auth, {
     requireUploads: false,
   });
+  const consent = buildConsent(items, input.consent, { channel: 'counter', by: String(customer._id), byKind: 'user', recordedBy: req.auth!.id });
   const subtotal = items.reduce((sum, i) => sum + i.lineTotal, 0);
   const totals = await computeTotals(subtotal, input.fulfilment.method);
   const status = items.some((i) => i.workflow === 'quote') ? 'quote_pending' : 'received';
@@ -541,6 +566,7 @@ adminOrdersRouter.post('/walk-in', requirePermission('walkin'), validate({ body:
     payment: { method: 'counter', status: 'pending', amountPaid: 0 },
     assignedTo: req.auth!.id,
     internalNote: input.internalNote,
+    consent,
   }, key);
   if (replayed) {
     res.status(200).json(order.toJSON());

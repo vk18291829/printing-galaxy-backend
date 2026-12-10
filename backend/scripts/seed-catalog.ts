@@ -8,6 +8,7 @@
 import { connectDb, disconnectDb } from '@/config/db';
 import { CategoryModel } from '@/modules/catalog/category.model';
 import { ProductModel } from '@/modules/catalog/product.model';
+import { legalCheckFor } from '@/modules/legal/product-checks';
 import { EXTRA_CATEGORIES, EXTRA_PRODUCTS } from './extra-catalog';
 
 async function run() {
@@ -25,7 +26,7 @@ async function run() {
   for (const { category, ...p } of EXTRA_PRODUCTS) {
     const res = await ProductModel.updateOne(
       { slug: p.slug },
-      { $setOnInsert: { ...p, category: ids.get(category) } },
+      { $setOnInsert: { legalCheck: legalCheckFor(p.slug), ...p, category: ids.get(category) } },
       { upsert: true, runValidators: true },
     );
     newProducts += res.upsertedCount;

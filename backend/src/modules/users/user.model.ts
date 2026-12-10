@@ -21,6 +21,9 @@ const userSchema = new Schema(
     lastLoginAt: Date,
     /** When the customer last opened their Updates page; newer updates count as unread. */
     updatesSeenAt: Date,
+    /** Staff: when they accepted the printing rules, and which version (modules/legal). */
+    rulesAcceptedAt: Date,
+    rulesVersion: String,
   },
   { timestamps: true },
 );

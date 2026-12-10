@@ -9,9 +9,9 @@ import type { Product } from '@/types/api';
 export const SITE_NAME = 'Printing Galaxy';
 /** Public address of the website, e.g. https://printinggalaxy.in (VITE_SITE_URL at build time). */
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '');
-export const DEFAULT_TITLE = 'Printing Galaxy — Printing, PVC cards, ID cards & gifts';
+export const DEFAULT_TITLE = 'Printing Galaxy — Printing, ID cards & gifts';
 export const DEFAULT_DESCRIPTION =
-  'Order notes printing, PVC Aadhaar and PAN cards, school ID cards, visiting cards, wedding invitations, photo frames and gifts online. Live prices, proof approval, pickup or home delivery.';
+  'Order notes printing, school ID cards, visiting cards, wedding invitations, photo frames and gifts online. Live prices, proof approval, pickup or home delivery.';
 export const DEFAULT_IMAGE = '/og-image.png';
 
 /** Account, checkout and other personal screens stay out of search results. */

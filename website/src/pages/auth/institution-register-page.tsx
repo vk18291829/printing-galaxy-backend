@@ -310,6 +310,16 @@ export default function InstitutionRegisterPage() {
                 <dd className="truncate text-foreground">{form.getValues('email')}</dd>
               </dl>
               <p className="mt-3 text-xs">{t('auth.org.termsNote')}</p>
+              <p className="mt-1.5 text-xs">
+                {t('auth.org.policyPrefix')}{' '}
+                <Link to="/terms" target="_blank" className="underline hover:text-foreground">
+                  {t('legal.terms.title')}
+                </Link>
+                {' · '}
+                <Link to="/institution-terms" target="_blank" className="underline hover:text-foreground">
+                  {t('legal.institution.title')}
+                </Link>
+              </p>
             </div>
           </div>
         )}

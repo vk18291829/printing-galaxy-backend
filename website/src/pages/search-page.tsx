@@ -24,7 +24,7 @@ function matches(p: Product, needle: string) {
 
 /**
  * The phone tab bar's Search: a search box on top, and until something is typed, product names
- * grouped by category (PVC cards, business works, wedding & invitations…) to tap straight into.
+ * grouped by category (business works, wedding & invitations…) to tap straight into.
  */
 export default function SearchPage() {
   const { t } = useTranslation();

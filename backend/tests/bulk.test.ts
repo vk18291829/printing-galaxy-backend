@@ -6,7 +6,7 @@ import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { idle } from '@/jobs/queue';
 import { BulkJobModel } from '@/modules/bulk/bulk.model';
 import { FileModel } from '@/modules/uploads/file.model';
-import { api, bearer, binary, connectTestDb, disconnectTestDb, institutionToken, seedBasics, staffToken, upload } from './helpers';
+import { api, bearer, binary, connectTestDb, disconnectTestDb, institutionToken, seedBasics, staffToken, upload, CONSENT } from './helpers';
 import { objects } from './memory-storage';
 
 let school: string;
@@ -140,7 +140,7 @@ describe('bulk lists', () => {
     const order = await api()
       .post(`/api/v1/institution/bulk-jobs/${job._id}/order`)
       .set(bearer(school))
-      .send({ fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     expect(order.body.status).toBe('proof_sent');
     expect(order.body.audience).toBe('institution');
@@ -150,7 +150,7 @@ describe('bulk lists', () => {
     const files = await FileModel.find({ _id: { $in: order.body.items[0].files } }).lean();
     expect(files.map((f) => f.sensitive)).toEqual([true, true]);
 
-    await api().post(`/api/v1/institution/bulk-jobs/${job._id}/order`).set(bearer(school)).send({ fulfilment: { method: 'pickup' }, paymentMethod: 'counter' }).expect(409);
+    await api().post(`/api/v1/institution/bulk-jobs/${job._id}/order`).set(bearer(school)).send({ consent: CONSENT, fulfilment: { method: 'pickup' }, paymentMethod: 'counter' }).expect(409);
     const approved = await api().post(`/api/v1/orders/${order.body._id}/items/${order.body.items[0]._id}/proof`).set(bearer(school)).send({ decision: 'approved' }).expect(200);
     expect(approved.body.status).toBe('approved');
     expect((await BulkJobModel.findById(job._id).lean())?.status).toBe('ordered');

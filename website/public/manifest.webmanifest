@@ -1,7 +1,7 @@
 {
   "name": "Printing Galaxy",
   "short_name": "Printing Galaxy",
-  "description": "Notes printing, PVC cards, school ID cards, visiting cards, gifts and more. Order online in English or Hindi.",
+  "description": "Notes printing, school ID cards, visiting cards, gifts and more. Order online in English or Hindi.",
   "lang": "en-IN",
   "start_url": "/?source=pwa",
   "scope": "/",

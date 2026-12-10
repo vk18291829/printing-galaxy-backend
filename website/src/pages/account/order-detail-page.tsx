@@ -2,7 +2,7 @@ import { IconAlertTriangle, IconBuildingStore, IconCheck, IconClockHour4, IconCr
 import { useQueryClient } from '@tanstack/react-query';
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import { useNavigate, useParams } from 'react-router';
+import { Link, useNavigate, useParams } from 'react-router';
 import { toast } from 'sonner';
 import { confirmAction } from '@/components/common/confirm-dialog';
 import { PageBanner } from '@/components/common/page-banner';
@@ -13,6 +13,7 @@ import { ErrorState, PageLoader, Spinner } from '@/components/common/states';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { ConsentRecord } from '@/features/legal/legal';
 import { Separator } from '@/components/ui/separator';
 import { useReorderStore } from '@/features/cart/reorder-store';
 import { orderKeys, useAcceptQuote, useCancelOrder, useOrder } from '@/features/orders/api';
@@ -344,6 +345,24 @@ export default function OrderDetailPage() {
               )}
             </CardContent>
           </Card>
+
+          {order.consent && (
+            <Card>
+              <CardHeader>
+                <CardTitle>{t('legalCheck.agreedTitle')}</CardTitle>
+              </CardHeader>
+              <CardContent className="space-y-2">
+                <ConsentRecord consent={order.consent} />
+                <p className="text-xs text-muted-foreground">
+                  <Link to="/terms" className="underline">{t('legal.terms.title')}</Link>
+                  {' · '}
+                  <Link to="/content-policy" className="underline">{t('legal.content.title')}</Link>
+                  {' · '}
+                  <Link to="/refund-policy" className="underline">{t('legal.refund.title')}</Link>
+                </p>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         <aside className="space-y-6">

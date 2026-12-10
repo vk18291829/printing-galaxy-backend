@@ -106,14 +106,14 @@
     "faqCancelQ": "Can I cancel or get a refund?",
     "faqCancelA": "You can cancel from My orders until work starts; online payments are refunded automatically. If we make a mistake, tell us within 3 days and we reprint or refund.",
     "faqIdQ": "Are my ID documents safe?",
-    "faqIdA": "Aadhaar, PAN and other ID files are stored privately, seen only by shop staff, and deleted automatically after your order is completed.",
+    "faqIdA": "We do not make PVC copies of government ID cards. If you send an ID document to photocopy or print, it is stored privately, seen only by shop staff, and deleted automatically 30 days after your order is completed.",
     "ctaBulkTitle": "Ordering in bulk?",
     "ctaBulkSubtitle": "Schools and colleges get institution prices and a student list for ID cards; businesses get quantity offers on cards, flyers and banners.",
     "ctaBusiness": "Business Works",
     "badge": "Now taking orders online",
     "titleLead": "Everything you need printed,",
     "titleHighlight": "in one galaxy.",
-    "subtitle": "Notes, PVC cards, visiting cards and personalised gifts. Upload from your phone, pick up or get it delivered.",
+    "subtitle": "Notes, visiting cards and personalised gifts. Upload from your phone, pick up or get it delivered.",
     "ctaPrimary": "Start an order",
     "statProducts": "Products",
     "statSameDay": "Same-day on most prints",
@@ -124,7 +124,7 @@
     "individualDesc": "Sign in with a one-time code. No password, no app to install.",
     "individualPoints": [
       "Notes, PPT and colour prints",
-      "PVC Aadhaar, PAN and Voter ID cards",
+      "Photo prints and passport photos",
       "Gifts, frames and key chains"
     ],
     "individualCta": "Order as an individual",
@@ -179,7 +179,7 @@
     "trustSupport": "Friendly support",
     "exploreEyebrow": "Our services",
     "exploreIndividual": "Everyday printing",
-    "exploreIndividualDesc": "Notes, PVC cards, photos, frames and gifts.",
+    "exploreIndividualDesc": "Notes, photos, frames and gifts.",
     "exploreSchool": "School & College",
     "exploreSchoolDesc": "ID cards, diaries, report cards, medals, ties and belts.",
     "exploreBusiness": "Business Works",
@@ -189,7 +189,7 @@
   },
   "products": {
     "title": "All products",
-    "subtitle": "Notes, PVC cards, photos and gifts. Choose options, see the price instantly, then pick up or get it delivered.",
+    "subtitle": "Notes, photos and gifts. Choose options, see the price instantly, then pick up or get it delivered.",
     "all": "All",
     "searchPlaceholder": "Search products…",
     "empty": "No products found.",
@@ -468,12 +468,13 @@
         "Strong"
       ],
       "reviewTitle": "Check your details",
-      "termsNote": "We will call or email to verify your institution. Approval usually takes one working day."
+      "termsNote": "We will call or email to verify your institution. Approval usually takes one working day.",
+      "policyPrefix": "By registering you agree to our"
     },
     "person": {
       "eyebrow": "For individuals & students",
       "heroTitle": "Print anything, straight from your phone",
-      "heroSubtitle": "Notes, PVC cards, photos and gifts — see the price before you order and pick up or get it delivered.",
+      "heroSubtitle": "Notes, photos and gifts — see the price before you order and pick up or get it delivered.",
       "benefits": [
         "No password — sign in with a one-time code",
         "Live prices before you place the order",
@@ -663,7 +664,7 @@
     "reviewHint": "Check every item, file and address. You can still edit anything before placing the order.",
     "reviewOrder": "Review order",
     "backToDetails": "Back to details",
-    "confirmCheck": "I have checked the items, uploaded files, quantities and address.",
+    "confirmCheck": "I have checked the items, files, quantities and address. I own or have permission to print everything I uploaded, and it follows the Content policy.",
     "contact": "Contact",
     "needName": "Enter your name to continue.",
     "needAddress": "Fill in the delivery address (house / street, city and 6-digit PIN) to continue.",
@@ -837,7 +838,7 @@
     "faqs": [
       {
         "q": "How long does printing take?",
-        "a": "Most notes and PVC cards are ready the same day. Personalised items take 2–7 days after you approve the proof; each product page shows its lead time."
+        "a": "Most notes and prints are ready the same day. Personalised items take 2–7 days after you approve the proof; each product page shows its lead time."
       },
       {
         "q": "Can I see the design before you print?",
@@ -864,7 +865,7 @@
     "shop": "Shop",
     "company": "Help",
     "rights": "All rights reserved.",
-    "privacy": "Identity documents are deleted automatically after delivery.",
+    "privacy": "Uploaded ID documents are deleted automatically after your order is completed.",
     "legal": "Policies",
     "track": "Track order",
     "allProducts": "All products",
@@ -1049,95 +1050,155 @@
     "contactLine": "Questions? Contact {{name}} at {{phone}}{{email}}.",
     "terms": {
       "title": "Terms of service",
-      "intro": "These terms apply when you order from {{name}} on this website, by WhatsApp or at the counter.",
+      "intro": "These terms apply when you order from {{name}} on this website, by phone or WhatsApp, or at the counter. By placing an order you agree to them, together with our Content policy, Privacy policy, Refund policy and Shipping policy.",
       "sections": [
         [
-          "Orders and prices",
-          "Prices are shown before you order and confirmed on the order page. Custom jobs are priced by the shop before you pay. Institution prices apply only to approved institution accounts."
+          "Who we are",
+          "This website is run by the shop named at the bottom of every page. Its registered business name, address, GSTIN (when registered) and grievance officer are shown there and on every invoice."
         ],
         [
-          "Your files and designs",
-          "You confirm that you have the right to print everything you upload. We do not print material that is illegal, defamatory or infringes copyright or trademarks, and we may refuse such orders."
+          "Who can order",
+          "You must be 18 or older to place an order. Students under 18 may order with the consent of a parent or guardian, who accepts these terms for them and is responsible for the order.\nPlease give correct details. You sign in with a one-time code; do not share it, because orders placed from your account are treated as yours."
         ],
         [
-          "Proofs",
-          "For personalised items we send a proof. Please check names, spellings, photos and numbers carefully: once you approve a proof, we print exactly what you approved."
+          "Prices",
+          "Prices are in Indian rupees and include GST unless the price says otherwise. Any delivery fee is shown before you pay. We do not add hidden charges or pre-select paid extras.\nCustom jobs are priced by the shop before you pay; a quote is valid for the number of days shown on it. If a price is plainly wrong because of a mistake on our side, we tell you before starting work and you can cancel for a full refund.\nInstitution prices apply only to approved institution accounts."
+        ],
+        [
+          "Your files and content",
+          "When you upload or send a file, you confirm that you own it or have permission to print it. That includes permission from the people shown in photos, and from a parent or guardian for photos of children.\nYour files stay yours. You allow us to use them only to make and deliver your order. We do not use your photos or designs as samples or in advertising without your written permission.\nWe refuse orders that break our Content policy. If a claim is made against us because of content you supplied, you are responsible for it."
+        ],
+        [
+          "Proofs, colours and materials",
+          "For personalised items we send a proof. Please check names, spellings, dates, photos and numbers carefully: once you approve a proof, we print exactly what you approved.\nColours on a phone or computer screen look different from ink on paper, and small differences in colour, cutting and material between batches are normal. Low-resolution photos may print blurred; we warn you when we notice this."
         ],
         [
           "Payment",
-          "Online payments are processed by Razorpay. Orders paid online are started only after the payment is received. Unpaid online orders are cancelled automatically after the time shown at checkout."
+          "Online payments are processed by Razorpay. We never see or store your card number, UPI PIN or bank password.\nOnline orders start only after the payment is received. Unpaid online orders are cancelled automatically after the time shown at checkout. If you are charged twice, or money is taken for an order that did not go through, the extra amount is refunded in full (see the Refund policy).\nInstitution accounts that are allowed to pay later pay by the due date on the invoice."
         ],
         [
           "Pickup and delivery",
-          "Pickup orders are handed over against the pickup code sent to you. Delivery orders are handed over against the delivery code; please share it only after you receive the order."
+          "Pickup orders are handed over against the pickup code sent to you, and delivery orders against the delivery code; share it only after you receive the order. Please check the items at handover. The items are yours, and their safe-keeping is your responsibility, from the moment they are handed over."
         ],
         [
-          "Liability",
-          "If we make a mistake, we reprint the affected items or refund their price. Our liability is limited to the value of the order."
+          "When we may cancel",
+          "We may cancel an order, fully or partly, if its content breaks our Content policy, if the payment fails or is reversed, or if we cannot make it (for example, a material is out of stock). We tell you why, and refund in full what you paid for the part we do not deliver."
+        ],
+        [
+          "Our responsibility",
+          "If an item is faulty or differs from the approved proof because of our mistake, we reprint it or refund its price. Beyond that, we are not responsible for indirect losses, such as a missed event or a rejected application.\nNothing in these terms takes away your rights under the Consumer Protection Act, 2019."
+        ],
+        [
+          "Our website",
+          "The design, text, logo and pictures on this website belong to the shop. Do not copy them, or use the website to send harmful files or to try to break into accounts."
+        ],
+        [
+          "Complaints and disputes",
+          "Contact the shop first. If the problem is not solved, write to the grievance officer named at the bottom of every page: we acknowledge complaints within 48 hours and aim to resolve them within one month.\nYou can also call the National Consumer Helpline (1915) or approach a consumer commission. These terms are governed by the laws of India. Disputes not handled by a consumer commission go to the courts of the district where the shop is located."
+        ],
+        [
+          "Changes to these terms",
+          "We may update these terms; the date at the top shows the latest change. The terms in force when you placed an order apply to that order. If the English and Hindi versions of a policy differ, the English version applies."
         ]
       ]
     },
     "privacy": {
       "title": "Privacy policy",
-      "intro": "We collect only what we need to make and deliver your order.",
+      "intro": "{{name}} (“we”) decides how your personal data is used for your orders. Under India's Digital Personal Data Protection Act, 2023, that makes us the data fiduciary. This policy explains what we collect, why we collect it, how long we keep it and what your rights are.",
       "sections": [
         [
           "What we collect",
-          "Your name, mobile number, email (institutions), delivery address, the files you upload and your order history."
+          "• Account: your name, mobile number and email address.\n• Orders: delivery address, the items you order, the files and photos you upload, and messages about the order.\n• Payments: a payment reference and the payment method from Razorpay. We never receive card numbers, UPI PINs or bank passwords.\n• Institution accounts: the institution name, address and GSTIN, and the contact person.\n• Security: basic server records, such as the time of a sign-in, used to keep accounts safe."
         ],
         [
-          "How we use it",
-          "To price, print and deliver your orders, send order updates by email or SMS, issue invoices and answer your questions. We do not sell your data."
+          "Why we use it",
+          "To price, make and deliver your orders, send order updates by email or SMS, issue invoices, answer your questions, prevent fraud, and meet our legal duties such as tax records. We do not sell your data, show you advertising or build profiles of you."
+        ],
+        [
+          "Your consent",
+          "When you sign in and place an order, you agree to the use of your data for the purposes above. Offers and news are sent only if you choose to receive them, and every such email has an unsubscribe link.\nYou can withdraw your consent at any time by contacting us. Orders already completed are not affected, but we cannot take new orders without the details needed to make and deliver them."
+        ],
+        [
+          "Your files and photos",
+          "Uploaded files are stored privately, and shop staff see them only to work on your order. We never use them as samples or in advertising without your written permission.\nUploads that never become part of an order are deleted automatically after 48 hours. Files of a placed order, including proofs, are deleted automatically 90 days after the order is completed (the shop can change this period), so a reprint is still possible meanwhile. You can ask us to delete them sooner."
         ],
         [
           "Identity documents",
-          "Aadhaar, PAN and other ID documents are stored privately, visible only to shop staff through short-lived links, and deleted automatically after the retention period once the order is completed."
+          "We do not make PVC or plastic copies of Aadhaar, PAN, voter ID or other government cards. If you send an ID document to be photocopied or printed, it is treated as sensitive. It is stored privately, opened only through short-lived links and deleted automatically 30 days after the order is completed.\nSend only your own documents, or someone else's with their permission. For Aadhaar, we suggest a masked Aadhaar, which hides the first eight digits."
+        ],
+        [
+          "Children",
+          "This website is not meant for children to use on their own. Students under 18 should order with a parent or guardian. We do not track children's behaviour or show them advertising."
         ],
         [
           "Student and staff data",
-          "Schools and colleges can keep a list of their students and staff with us (names, class, parents' names, date of birth, contact details and photos) for printing ID cards and similar items. The institution decides what goes on the list and can edit, download or delete it at any time. Only that institution and our shop staff can see it, photos are stored privately, and a person's photo is deleted when they are removed from the list. We never use this data for marketing or share it with anyone else."
+          "Schools and colleges can keep a list of their students and staff with us (names, class, parents' names, date of birth, contact details and photos) to print ID cards and similar items. The institution decides what goes on the list, and is responsible for getting consent from staff and from the parents or guardians of students. We process the list only on the institution's instructions, under our School data terms.\nOnly that institution and our shop staff can see the list. Photos are stored privately, and a person's photo is deleted when they are removed from the list. We never use this data for marketing or share it with anyone else."
         ],
         [
-          "Service providers",
-          "We use Amazon Web Services (file storage), Razorpay (payments), Google Gmail (order and sign-in emails) and MSG91 (text messages, when switched on). They process data only to provide these services."
+          "Who we share it with",
+          "• Service providers that process data only to provide their service: Amazon Web Services (secure file storage and hosting), Razorpay (payments), Google Gmail (order and sign-in emails) and MSG91 (text messages, when switched on).\n• Our delivery staff, who see the name, phone number and address needed for a delivery.\n• Government authorities, only when the law requires it."
         ],
         [
-          "Website visits",
-          "We count visits to this website to see which pages help customers. This uses no cookies and no advertising or tracking services: our own server keeps only daily totals (pages viewed, the kind of device, and whether you came from a search engine or social media). Your IP address is never stored. If your browser sends “Do Not Track” or “Global Privacy Control”, you are not counted."
+          "How long we keep it",
+          "• Account details: until you ask us to delete the account.\n• Orders and invoices: for as long as GST and other tax laws require.\n• Identity documents: 30 days after the order is completed.\n• Uploads that never became an order: 48 hours (bulk files: 30 days).\n• Other order files and proofs: 90 days after the order is completed.\n• Your agreement to these policies (the time, the version and the declarations you ticked): with the order, as evidence."
+        ],
+        [
+          "Keeping it safe",
+          "All connections to this website are encrypted. Files are kept in private storage and opened through short-lived links. Staff accounts have only the permissions their work needs, and changes are recorded.\nIf a data breach affects you, we will tell you and the Data Protection Board of India as the law requires."
+        ],
+        [
+          "Website visits and browser storage",
+          "We count visits to this website to see which pages help customers. This uses no cookies and no advertising or tracking services: our own server keeps only daily totals (pages viewed, the kind of device, and whether you came from a search engine or social media). Your IP address is never stored for this count. If your browser sends “Do Not Track” or “Global Privacy Control”, you are not counted.\nYour browser stores your sign-in, cart and language choice so the website works. These are not used for tracking."
+        ],
+        [
+          "Your rights",
+          "You can ask us for a summary of the data we hold about you, have it corrected or completed, have it deleted (except what the law requires us to keep), withdraw consent, and name a person to use these rights for you if you die or are unable to. To ask, contact the shop or the grievance officer."
         ],
         [
           "Complaints",
-          "If something went wrong with your order or your data, contact the shop first. If it is not resolved, write to the grievance officer named at the bottom of every page; we acknowledge complaints within 48 hours and aim to resolve them within one month."
+          "If something went wrong with your data, contact the shop first. If it is not resolved, write to the grievance officer named at the bottom of every page; we acknowledge complaints within 48 hours and aim to resolve them within one month. If you are still not satisfied, you can complain to the Data Protection Board of India."
         ],
         [
-          "Your choices",
-          "You can ask us to correct or delete your account and data by contacting the shop. Invoices are kept as required by tax law."
+          "Changes to this policy",
+          "If we change this policy, we update the date at the top. If a change affects how we use data you have already given us, we tell you by email first."
         ]
       ]
     },
     "refund": {
       "title": "Refund and cancellation policy",
-      "intro": "Printed and personalised items are made to order, so cancellations depend on how far the work has gone.",
+      "intro": "Printed and personalised items are made to order, so what you can cancel depends on how far the work has gone. Whatever stage your order is at, faulty items and payment mistakes are always put right.",
       "sections": [
         [
-          "Cancelling",
-          "You can cancel online from My orders until work starts (while the order is received or waiting for payment or price). After that, please call the shop."
+          "Cancelling before work starts",
+          "You can cancel online from My orders until work starts, while the order is received or waiting for payment or a price. You get a full refund."
         ],
         [
-          "Refunds for online payments",
-          "If you cancel a paid order before work starts, the full amount is refunded automatically to the original payment method. Refunds reach your account in 5–7 working days."
+          "Cancelling after work starts",
+          "Call the shop. Items that are not yet printed can usually still be cancelled. We tell you the cost of the work already done before you decide, and refund the rest."
         ],
         [
-          "Counter payments",
-          "Money paid at the counter is refunded at the counter."
+          "Double or failed payments",
+          "If money was taken but your order did not go through, or you were charged twice for the same order, the extra amount is refunded in full. This is usually automatic. If it has not reached you within 7 working days, contact us with the payment reference shown by your bank or UPI app."
         ],
         [
-          "Printing mistakes",
-          "If an item is damaged or differs from the approved proof because of our mistake, tell us within 3 days of pickup or delivery. We will reprint it or refund its price."
+          "How refunds are paid",
+          "Online payments are refunded to the original payment method. After we start the refund, the money usually reaches your account in 5–7 working days, depending on your bank. Cash paid at the counter or on delivery is refunded in cash at the counter, or by UPI to your account."
+        ],
+        [
+          "Faulty or wrong items",
+          "If an item is damaged, faulty or differs from the approved proof because of our mistake, tell us within 3 days of pickup or delivery, with a photo if you can. We will reprint it free or refund its price, as you prefer."
         ],
         [
           "Not refundable",
-          "Items printed exactly as you approved them, mistakes in files or details you provided, and custom jobs already in production."
+          "Items printed exactly as you approved them, errors in files or details you supplied, and personalised items that are already printed, when the only reason is a change of mind."
+        ],
+        [
+          "Delivery fee",
+          "The delivery fee is refunded when we cancel the order, or when a delivery fails because of us."
+        ],
+        [
+          "Institution orders",
+          "For institution accounts that pay later, a cancelled or faulty item is taken off the invoice or credited to the account. Anything already paid is refunded as above."
         ]
       ]
     },
@@ -1147,19 +1208,123 @@
       "sections": [
         [
           "Where we deliver",
-          "Home delivery is offered in our local area when it is switched on at checkout. The delivery fee is shown before you order; delivery is free above the amount shown."
+          "Home delivery is offered in our local area when it is switched on at checkout. If your address is outside that area, checkout offers pickup only. We do not ship by courier at present."
+        ],
+        [
+          "Delivery fee",
+          "The delivery fee is shown at checkout before you pay. Delivery is free on orders above the amount shown."
         ],
         [
           "When",
-          "Most print orders are ready the same or next working day; personalised and bulk orders take longer and the order page shows their progress. We message you when your order is out for delivery."
+          "Most print orders are ready the same or the next working day. Personalised and bulk orders take longer: each product page shows its lead time, counted from when you approve the proof. The order page shows progress, and we message you when your order is out for delivery.\nTimes are estimates. If we will be late, we tell you. If we miss a date we promised for an event because of our delay, you can cancel the items not yet delivered for a full refund."
+        ],
+        [
+          "Your address",
+          "Please give a complete address and a phone number that will be answered. If a wrong address delays the order, any extra delivery attempt may be charged; we tell you the fee first."
         ],
         [
           "Handover",
-          "The delivery person asks for the 4-digit delivery code sent to you. Cash on delivery is collected at the door when the order is not prepaid."
+          "The delivery person asks for the 4-digit delivery code sent to you. Share it only after you have received and checked your order. Cash on delivery is collected at the door when the order is not prepaid."
+        ],
+        [
+          "Damaged in delivery",
+          "If a package arrives damaged, you can refuse it at the door, or tell us within 3 days with a photo. We reprint or refund it under our Refund policy."
         ],
         [
           "Missed deliveries",
-          "If nobody is available, we try again and let you know. After repeated failed attempts we will call you to arrange delivery or pickup."
+          "If nobody is available, we try again and let you know. After repeated failed attempts we call you to arrange delivery or pickup."
+        ]
+      ]
+    },
+    "content": {
+      "title": "Content policy",
+      "intro": "A printer can be held responsible, along with the customer, for what it prints. To protect you and us, {{name}} does not print the items below. We may ask for proof before printing, or refuse an order that looks like one of them. If we refuse an order before printing it, you get a full refund.",
+      "sections": [
+        [
+          "Government IDs and official cards",
+          "We do not make PVC or plastic copies of Aadhaar, PAN, voter ID, driving licence, ration card, passport or any other government card. We do not make ID cards, passes or badges for a government office, the police, the armed forces or a court unless that office orders them in writing. Plain photocopies of your own documents are fine."
+        ],
+        [
+          "Fake or altered documents",
+          "We do not print certificates, marksheets, degrees, experience or salary letters, bills, receipts, tickets, medical certificates or agreements that are altered, or that the customer is not entitled to issue. Certificates are printed only for the organisation that issues them, such as a school printing its own merit certificates."
+        ],
+        [
+          "Emblems, uniforms and vehicle stickers",
+          "We do not print the State Emblem of India, “Government of India”, police, army, “Press”, “Advocate” or “Doctor” badges and stickers, or official seals, unless you show you are entitled to use them. The national flag is printed only in line with the Flag Code of India."
+        ],
+        [
+          "Currency, stamps and cheques",
+          "We do not print anything that looks like Indian or foreign currency notes, stamp paper, revenue stamps or cheques. That includes play money and photo-on-a-note gifts."
+        ],
+        [
+          "Other people's brands and creative work",
+          "We print logos and brand names only for the business that owns them, and may ask for proof such as a GST certificate or trademark registration. We do not print film posters, cartoon characters or other artwork copied from someone else for resale.\nNotes and extracts for your own study are fine. We do not print whole copyrighted books or paid study material for sale."
+        ],
+        [
+          "Bill books and letterheads",
+          "Bill books, letterheads and stamps that show a business name or GSTIN are printed only for that business. We ask to see its GST registration or another proof of the business."
+        ],
+        [
+          "Election and political material",
+          "By law (section 127A of the Representation of the People Act, 1951), every election poster, pamphlet or banner must show the printer's and the publisher's names and addresses. The publisher must also give the printer a signed declaration, attested by two people who know them, and the printer sends a copy to the election authorities. We print election material only with that declaration, and follow any rules the Election Commission puts in place."
+        ],
+        [
+          "Hateful, obscene or harmful content",
+          "We do not print content that spreads hatred against a religion, caste, community or group, encourages violence, is obscene, or defames or threatens someone. We do not print private photos of anyone without their consent. Sexual content involving children is refused and reported to the police."
+        ],
+        [
+          "Illegal advertising",
+          "We do not print advertisements that promise cures for diseases, guaranteed jobs or exam results, or guaranteed investment returns. Nor do we print ads for lotteries, unregistered chit funds, alcohol or tobacco, or for finding out the sex of an unborn child."
+        ],
+        [
+          "Wedding cards",
+          "In India the legal age for marriage is 21 for the groom and 18 for the bride. We do not print invitations for an under-age marriage. Like many printers, we may ask for proof of age, as some district administrations require."
+        ],
+        [
+          "Photos of other people",
+          "You need the permission of the people shown in the photos you send, and the permission of a parent or guardian for photos of children."
+        ],
+        [
+          "What we do when content breaks this policy",
+          "We may refuse the order, ask for proof, or stop work. We report content to the authorities when the law requires it. If you hid the nature of the content and we only found out after printing, we keep the cost of the work already done and refund the rest."
+        ]
+      ]
+    },
+    "institution": {
+      "title": "School data terms",
+      "intro": "These terms apply to schools, colleges, coaching centres and businesses that have an institution account with {{name}}, in addition to our Terms of service. They cover prices and payment, and the student and staff data you share with us.",
+      "sections": [
+        [
+          "Your account",
+          "We verify every institution before approving its account. The person who registers confirms that they are authorised to act for the institution. The institution is responsible for orders placed by its users."
+        ],
+        [
+          "Prices and payment",
+          "Institution prices and minimum quantities are shown on each product. Every order comes with a GST invoice in the institution’s name. Accounts that are allowed to pay later pay by the due date on the invoice."
+        ],
+        [
+          "Your name, logo and signatures",
+          "You confirm that the institution may use the names, logos, signatures and seals you send. We use them only for your orders. Scanned signatures and seals are printed only on items the institution itself orders."
+        ],
+        [
+          "Who is responsible for the data",
+          "Under the Digital Personal Data Protection Act, 2023, the institution is the data fiduciary for its students' and staff data. We act as its data processor: we use the data only to print the institution's orders, and only on its instructions."
+        ],
+        [
+          "What the institution must do",
+          "• Collect only the data needed for the items you order.\n• Get verifiable consent from a parent or guardian for every student under 18, and from staff, before sharing their data with us.\n• Keep the list accurate, and remove people who should no longer be on it."
+        ],
+        [
+          "What we do",
+          "• Use the data only to print and deliver your orders: never for marketing, and never shared or sold.\n• Store photos and lists privately, where only your institution and our staff with the right permission can see them.\n• Keep the data confidential, and record staff changes in an audit log.\n• Tell you without delay if a data breach affects your data, so you can meet your own duties."
+        ],
+        [
+          "Deleting data",
+          "You can edit, download or delete the list at any time. A person's photo is deleted when they are removed from the list. When you close your account, we delete the list and photos on request, keeping only the order and invoice records the law requires."
+        ],
+        [
+          "Proofs",
+          "We send a proof of every personalised item. Please check names, classes, photos and dates carefully, because we print exactly what you approve."
         ]
       ]
     }
@@ -1508,9 +1673,9 @@
     "revoked": "Link switched off"
   },
   "seo": {
-    "homeDesc": "Order notes printing, PVC Aadhaar and PAN cards, school ID cards, visiting cards, wedding invitations, photo frames and gifts online. Live prices, proof approval, pickup or home delivery.",
-    "productsTitle": "Everyday printing: notes, PVC cards, photos & gifts",
-    "productsDesc": "Print notes and PPTs, PVC Aadhaar, PAN and voter ID cards, photo prints, frames and personalised gifts. See the price instantly and pick up or get it delivered.",
+    "homeDesc": "Order notes printing, school ID cards, visiting cards, wedding invitations, photo frames and gifts online. Live prices, proof approval, pickup or home delivery.",
+    "productsTitle": "Everyday printing: notes, photos & gifts",
+    "productsDesc": "Print notes and PPTs, photo prints, frames and personalised gifts. See the price instantly and pick up or get it delivered.",
     "institutionsTitle": "School & college printing: ID cards, diaries, report cards",
     "institutionsDesc": "Student and staff ID cards, diaries, report cards, medals, ties and belts for schools and colleges. Institution prices, online proofs and a student list with photos.",
     "businessTitle": "Business printing: visiting cards, flyers, banners & stationery",
@@ -1518,8 +1683,8 @@
     "weddingTitle": "Wedding cards & invitations",
     "weddingDesc": "Premium boxed wedding cards and save-the-date cards with your names, colours and wording. Approve a proof before printing.",
     "contactTitle": "Contact us",
-    "contactDesc": "Call, WhatsApp or visit Printing Galaxy for printing, PVC cards, ID cards and custom orders.",
-    "legalDesc": "Printing Galaxy policies: terms of service, privacy, refunds and shipping.",
+    "contactDesc": "Call, WhatsApp or visit Printing Galaxy for printing, ID cards and custom orders.",
+    "legalDesc": "Printing Galaxy policies: terms of service, privacy, refunds, shipping, content policy and school data terms.",
     "registerDesc": "Register your school, college or business for institution prices, bulk ordering and online proofs."
   },
   "appError": {
@@ -1532,9 +1697,17 @@
   },
   "search": {
     "title": "Search",
-    "placeholder": "Search PVC cards, visiting cards, invitations…",
+    "placeholder": "Search visiting cards, invitations, gifts…",
     "recommended": "Popular by category",
     "noResults": "Nothing matches “{{q}}”",
     "noResultsHint": "Try a shorter or different word, like “card” or “print”."
+  },
+  "legalCheck": {
+    "noticeTitle": "Before you order: {{label}}",
+    "noticeHint": "You will confirm this at checkout. Staff check the content before printing. Read our",
+    "declareTitle": "Please confirm",
+    "tickFirst": "Please tick each confirmation first.",
+    "agreedTitle": "What you agreed to",
+    "agreedOn": "You accepted the terms and policies (version {{version}}) on {{date}}."
   }
 }

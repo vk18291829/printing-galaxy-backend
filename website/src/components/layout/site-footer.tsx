@@ -84,6 +84,7 @@ export function SiteFooter() {
               <li><Link to="/institutions">{t('nav.institutions')}</Link></li>
               <li><Link to="/login?tab=institution">{t('nav.institutionLogin')}</Link></li>
               <li><Link to="/institutions/register">{t('nav.institutionRegister')}</Link></li>
+              <li><Link to="/institution-terms">{t('legal.institution.title')}</Link></li>
             </LinkGroup>
           </div>
 
@@ -143,6 +144,8 @@ export function SiteFooter() {
               <Link to="/privacy" className="hover:text-white">{t('legal.privacy.title')}</Link>
               <Link to="/refund-policy" className="hover:text-white">{t('legal.refund.title')}</Link>
               <Link to="/shipping-policy" className="hover:text-white">{t('legal.shipping.title')}</Link>
+              <Link to="/content-policy" className="hover:text-white">{t('legal.content.title')}</Link>
+              <Link to="/institution-terms" className="hover:text-white">{t('legal.institution.title')}</Link>
             </nav>
           </div>
           {/* Required of online shops: who a customer can escalate a complaint to. */}

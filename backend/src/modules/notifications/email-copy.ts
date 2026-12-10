@@ -111,12 +111,12 @@ export function welcomeEmail(lang: Lang, name?: string | null) {
   return lang === 'hi'
     ? {
         subject: 'Printing Galaxy में आपका स्वागत है',
-        text: `${hello(lang, name)}\n\nसाइन अप करने के लिए धन्यवाद। अब आप नोट्स, PVC कार्ड, ID कार्ड, विज़िटिंग कार्ड और गिफ़्ट ऑनलाइन ऑर्डर कर सकते हैं, ऑर्डर से पहले कीमत देख सकते हैं और हर ऑर्डर ट्रैक कर सकते हैं।\n\nजब भी आपका ऑर्डर आगे बढ़ेगा, हम आपको ईमेल करेंगे। साइन इन के लिए पासवर्ड की ज़रूरत नहीं: इसी ईमेल पर भेजे गए कोड से कभी भी साइन इन करें।`,
+        text: `${hello(lang, name)}\n\nसाइन अप करने के लिए धन्यवाद। अब आप नोट्स, ID कार्ड, विज़िटिंग कार्ड और गिफ़्ट ऑनलाइन ऑर्डर कर सकते हैं, ऑर्डर से पहले कीमत देख सकते हैं और हर ऑर्डर ट्रैक कर सकते हैं।\n\nजब भी आपका ऑर्डर आगे बढ़ेगा, हम आपको ईमेल करेंगे। साइन इन के लिए पासवर्ड की ज़रूरत नहीं: इसी ईमेल पर भेजे गए कोड से कभी भी साइन इन करें।`,
         action: { label: 'ऑर्डर शुरू करें', url: site('/products') },
       }
     : {
         subject: 'Welcome to Printing Galaxy',
-        text: `${hello(lang, name)}\n\nThanks for signing up. You can now order notes, PVC cards, ID cards, visiting cards and gifts online, see the price before you order, and track every order.\n\nWe will email you whenever your order moves forward. No password needed: sign in any time with a code sent to this email.`,
+        text: `${hello(lang, name)}\n\nThanks for signing up. You can now order notes, ID cards, visiting cards and gifts online, see the price before you order, and track every order.\n\nWe will email you whenever your order moves forward. No password needed: sign in any time with a code sent to this email.`,
         action: { label: 'Start an order', url: site('/products') },
       };
 }

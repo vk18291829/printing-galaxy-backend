@@ -78,6 +78,8 @@ const settingsSchema = new Schema(
     payments: sub(paymentsSchema),
     /** Days to keep sensitive (identity document) files after an order is completed. */
     sensitiveRetentionDays: { type: Number, default: 30, min: 1, max: 365 },
+    /** Days to keep other order files (photos, designs, proofs) after an order is completed. */
+    orderFileRetentionDays: { type: Number, default: 90, min: 7, max: 730 },
   },
   { timestamps: true, toJSON: { versionKey: false } },
 );

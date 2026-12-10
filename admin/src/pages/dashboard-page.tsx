@@ -28,6 +28,7 @@ import { formatDate, formatINR } from '@/lib/format';
 import { en } from '@/lib/l10n';
 import { cn } from '@/lib/utils';
 import type { OrderSegment } from '@/types/api';
+import { LegalAlerts } from '@/features/legal/legal';
 
 /** One number in the welcome band; a link when there is a list behind it. */
 function StatTile({ icon, label, value, sub, to }: { icon: ReactNode; label: string; value: string; sub?: string; to?: string }) {
@@ -74,6 +75,7 @@ export default function DashboardPage() {
 
   return (
     <div className="space-y-6">
+      <LegalAlerts />
       <section className="light-band rounded-3xl p-5 sm:p-7">
         <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
           <div>

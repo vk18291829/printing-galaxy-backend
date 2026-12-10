@@ -2,7 +2,7 @@ import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tansta
 import axios from 'axios';
 import { api, idempotent } from '@/lib/api-client';
 import type { AdminOrder, AdminOrderList } from '@/types/admin';
-import type { Address, OrderSegment, OrderStatus, Product, Quote, SizeUnit } from '@/types/api';
+import type { Address, ConsentInput, OrderSegment, OrderStatus, Product, Quote, SizeUnit } from '@/types/api';
 
 export interface OrderListParams {
   page?: number;
@@ -51,6 +51,10 @@ function useOrderMutation<TInput>(fn: (input: TInput) => Promise<unknown>) {
     },
   });
 }
+
+/** Staff record that they checked the content of items with a legal check. */
+export const useLegalReview = (id: string) =>
+  useOrderMutation((input: { note: string }) => api.post(`/admin/orders/${id}/legal-review`, input));
 
 export const useChangeStatus = (id: string) =>
   useOrderMutation((input: { status: OrderStatus; note?: string; notify?: boolean; override?: boolean; refund?: boolean }) =>
@@ -116,6 +120,8 @@ export interface WalkInInput {
   amountPaid: number;
   paymentProvider: 'cash' | 'upi_counter';
   internalNote?: string;
+  /** What the customer confirmed at the counter. */
+  consent: ConsentInput;
 }
 
 /** Products sold at the counter: every individual product except the school & college range. */
@@ -192,6 +198,8 @@ export interface InstitutionOrderInput {
   reference?: string;
   customerNote?: string;
   internalNote?: string;
+  /** What the school confirmed. */
+  consent: ConsentInput;
 }
 
 export function useCreateInstitutionOrder() {

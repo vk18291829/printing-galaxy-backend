@@ -53,6 +53,8 @@ const routes: RouteObject[] = [
       { path: 'privacy', element: page(<LegalPage kind="privacy" />) },
       { path: 'refund-policy', element: page(<LegalPage kind="refund" />) },
       { path: 'shipping-policy', element: page(<LegalPage kind="shipping" />) },
+      { path: 'content-policy', element: page(<LegalPage kind="content" />) },
+      { path: 'institution-terms', element: page(<LegalPage kind="institution" />) },
       { path: 'cart', element: page(<CartPage />) },
 
       { path: 'login', element: page(<GuestOnly><LoginPage /></GuestOnly>) },

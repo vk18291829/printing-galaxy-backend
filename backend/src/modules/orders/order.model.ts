@@ -1,6 +1,7 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
 import { addressSchema, AUDIENCES, localizedSchema } from '@/common/types';
 import { ORDER_SEGMENTS } from '@/modules/catalog/segments';
+import { LEGAL_CHECK_KINDS, PRODUCT_LEGAL_CHECKS } from '@/modules/legal/legal-checks';
 
 export const ORDER_STATUSES = [
   'quote_pending', // waiting for staff to price a custom job
@@ -110,6 +111,8 @@ const orderItemSchema = new Schema({
   productSlug: String,
   workflow: String,
   unit: String,
+  /** The product's legal check when ordered (see modules/legal). */
+  legalCheck: { type: String, enum: PRODUCT_LEGAL_CHECKS },
   options: { type: [selectedOptionSchema], default: [] },
   quantity: { type: Number, default: 1 },
   copies: { type: Number, default: 1 },
@@ -197,6 +200,37 @@ const handoverSchema = new Schema(
   { _id: false },
 );
 
+/**
+ * What the customer agreed to when the order was placed: the policy version and the exact wording
+ * of each declaration. Walk-in and school orders record the staff member who took the confirmation.
+ */
+const consentSchema = new Schema(
+  {
+    acceptedAt: { type: Date, required: true },
+    version: { type: String, required: true },
+    channel: { type: String, enum: ['online', 'counter', 'staff'], required: true },
+    by: { type: Schema.Types.ObjectId },
+    byKind: { type: String, enum: ['user', 'institution'] },
+    recordedBy: { type: Schema.Types.ObjectId, ref: 'User' },
+    declarations: {
+      type: [new Schema({ kind: { type: String, enum: LEGAL_CHECK_KINDS }, text: String }, { _id: false })],
+      default: [],
+    },
+  },
+  { _id: false },
+);
+
+/** The content check staff record before printing items that carry a legal check. */
+const legalReviewSchema = new Schema(
+  {
+    at: { type: Date, required: true },
+    by: { type: Schema.Types.ObjectId, ref: 'User', required: true },
+    byName: String,
+    note: { type: String, trim: true, maxlength: 500 },
+  },
+  { _id: false },
+);
+
 const orderSchema = new Schema(
   {
     orderNumber: { type: String, required: true, unique: true },
@@ -244,6 +278,8 @@ const orderSchema = new Schema(
       acceptedAt: Date,
     },
     internalNote: { type: String, trim: true, maxlength: 2000 },
+    consent: { type: consentSchema, default: undefined },
+    legalReview: { type: legalReviewSchema, default: undefined },
     cancelReason: String,
     completedAt: Date,
     /** Assigned the first time the invoice is downloaded; never reused. */

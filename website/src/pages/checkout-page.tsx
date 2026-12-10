@@ -43,7 +43,8 @@ import { useDocumentTitle } from '@/hooks/use-document-title';
 import { getErrorMessage } from '@/lib/api-client';
 import { formatINR, formatNumber } from '@/lib/format';
 import { cn } from '@/lib/utils';
-import type { Address } from '@/types/api';
+import type { Address, LegalCheckKind } from '@/types/api';
+import { DeclarationChecks, isLegalCheck } from '@/features/legal/legal';
 
 function ChoiceCard({
   selected,
@@ -194,7 +195,7 @@ export default function CheckoutPage() {
   const cartKey = useCartStore((s) => s.checkoutKey);
   const itemsKey = isReorder ? reorder.checkoutKey : cartKey;
   const filesMissing = isReorder ? reorder.items.filter((i) => reorder.needsFiles.includes(i.id) && i.files.length === 0) : [];
-  const { lines, subtotal, hasQuoteItems, invalid } = useCartQuotes(items);
+  const { lines, subtotal, hasQuoteItems, invalid, loading: quotesLoading } = useCartQuotes(items);
   const { data: settings, isLoading } = usePublicSettings({ fresh: true });
   const createOrder = useCreateOrder();
 
@@ -213,6 +214,7 @@ export default function CheckoutPage() {
   const [paying, setPaying] = useState(false);
   const [step, setStep] = useState<'details' | 'review'>('details');
   const [confirmed, setConfirmed] = useState(false);
+  const [declared, setDeclared] = useState<LegalCheckKind[]>([]);
   const goTo = (next: 'details' | 'review') => {
     setStep(next);
     setConfirmed(false);
@@ -250,7 +252,14 @@ export default function CheckoutPage() {
   const cleanPhone = contactPhone.replace(/\D/g, '').slice(-10);
   const phoneValid = !needsPhone || /^[6-9]\d{9}$/.test(cleanPhone);
   const canReview = !invalid && !noPaymentMethod && filesMissing.length === 0 && addressValid && nameValid && phoneValid;
-  const canSubmit = canReview && confirmed && !createOrder.isPending && !paying;
+  // Products with legal risk (certificates, flyers, logos, wedding cards, photos…) each need their own tick.
+  const declarationProducts: Partial<Record<LegalCheckKind, string[]>> = {};
+  for (const { item, quote } of lines) {
+    if (isLegalCheck(quote?.legalCheck)) (declarationProducts[quote.legalCheck] ??= []).push(l(item.name));
+  }
+  const requiredKinds = Object.keys(declarationProducts) as LegalCheckKind[];
+  const allDeclared = requiredKinds.every((k) => declared.includes(k));
+  const canSubmit = canReview && confirmed && allDeclared && !quotesLoading && !createOrder.isPending && !paying;
   const contact =
     principal?.kind === 'institution'
       ? { name: `${principal.institution.contactName} (${principal.institution.name})`, phone: principal.institution.phone, email: principal.institution.email }
@@ -285,6 +294,7 @@ export default function CheckoutPage() {
         customerNote: note.trim() || undefined,
         contactName: contactName.trim() || undefined,
         contactPhone: needsPhone ? cleanPhone : undefined,
+        consent: { terms: true, declarations: requiredKinds },
       },
       {
         onSuccess: async (order) => {
@@ -357,6 +367,12 @@ export default function CheckoutPage() {
   const actionLabel = createOrder.isPending ? t('checkout.placing') : payNow ? t('checkout.placeAndPay', { amount: formatINR(total) }) : t('checkout.placeOrder');
   // On the review step the button first asks for the tick, then places the order.
   const onPlace = () => {
+    const missing = requiredKinds.find((k) => !declared.includes(k));
+    if (missing) {
+      document.getElementById(`declare-${missing}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      toast.info(t('legalCheck.tickFirst'));
+      return;
+    }
     if (!confirmed) {
       const box = document.getElementById('confirm');
       box?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -641,6 +657,7 @@ export default function CheckoutPage() {
               </div>
             ) : (
               <div className="space-y-3">
+                <DeclarationChecks kinds={requiredKinds} value={declared} onChange={setDeclared} products={declarationProducts} />
                 <label
                   htmlFor="confirm"
                   className={cn('flex items-start gap-2.5 rounded-xl border p-3.5 text-sm transition-colors', confirmed ? 'border-success/40 bg-success/5' : 'bg-secondary/40')}
@@ -661,6 +678,10 @@ export default function CheckoutPage() {
                   {' · '}
                   <Link to="/refund-policy" className="underline hover:text-foreground">
                     {t('legal.refund.title')}
+                  </Link>
+                  {' · '}
+                  <Link to="/content-policy" className="underline hover:text-foreground">
+                    {t('legal.content.title')}
                   </Link>
                 </p>
                 <Button variant="outline" className="w-full max-md:hidden" onClick={() => goTo('details')}>

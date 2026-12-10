@@ -1,66 +1,93 @@
-The "Choose language" label, visit counting and the new footer are built. Then my answers on the legal side, which come from general knowledge and need checking by a lawyer. Everything typechecks, 107 backend tests pass (4 of them new, for visit counting), and the website passes the responsive checks at all 16 widths. I haven't seen the admin visits card in a browser, because that screen needs a staff login.
+# Legal audit: policies and product risks
 
-## What I built
+Prepared 10 December 2026 for the owner of Printing Galaxy and the lawyer who reviews the website. It is based on Indian law as generally understood and on the code and catalogue in this repository. It is a checklist for that review, not legal advice. No website can be made "free of legal issues" by its text alone: the protection comes from the policies **plus** what the counter actually does.
 
-**"Choose language"** now shows next to EN / हि in the top strip from tablet width up (Hindi: "भाषा चुनें"). On phones the strip is too tight, so it stays the globe icon, which screen readers read as "Choose language".
+## 1. Policies on the website
 
-**Visit counting**
-- **Where you see it:** Admin dashboard → **Website visits**. It shows visitors today, last 7 days and last 30 days, page views, a daily chart, where visitors came from (Google, WhatsApp/Instagram, typed link, other sites), phone/tablet/computer, and the most viewed pages.
-- **No cookies, no Google Analytics.** Your own server keeps daily totals only. Visitors are told apart with a fingerprint that changes every day and can't be reversed, and IP addresses are never stored.
-- **Left out of the count:** bots, and browsers set to "Do Not Track" or "Global Privacy Control".
-- **No cookie banner needed:** because nothing personal is kept.
-- **Who can see it:** staff with the reports permission.
-- **When it starts:** counting only runs on the live (production) site, so the card stays empty during local development.
+All six pages are in English and Hindi, linked from every page footer, and listed in the sitemap.
 
-**Modern footer.** It uses logo colours only: navy, amber headings and the four-colour strip. I followed your instruction rather than the blue palette in the pasted brief. It has the brand block, Shop by range, Help, For schools, Contact, a row of three promises the code actually keeps, and policy links.
-- **New Settings fields:** Admin → Settings now has **Registered business name** and **Grievance officer** (name, email, phone). These appear at the bottom of every page once filled in.
-- **Your next step:** fill these in. Online shops are required to show them.
+| Page | Address | What it covers |
+|---|---|---|
+| Terms of service | `/terms` | Who we are, age 18+ (students order with a guardian), prices incl. GST and no hidden charges, rights in uploaded files, proofs and colour variation, payment, handover, when the shop may cancel, liability (without cutting Consumer Protection Act rights), complaints, National Consumer Helpline 1915, governing law and courts, English version prevails |
+| Privacy policy | `/privacy` | Written for the DPDP Act 2023: what is collected, purposes, consent and withdrawal, files, ID documents, children, student data, who data is shared with, retention table, security and breach notice, browser storage, rights (including nomination), grievance and Data Protection Board |
+| Refund and cancellation | `/refund-policy` | Cancel before work starts, cancel after work starts (cost of work done is shown first), double or failed payments, refund timing, faulty items, what is not refundable, delivery fee, institution credit |
+| Shipping and delivery | `/shipping-policy` | Local delivery only, fee shown before paying, estimated times and missed event dates, address errors, delivery code, damage in delivery |
+| **Content policy (new)** | `/content-policy` | What the shop refuses to print, and why. See section 3 |
+| **School data terms (new)** | `/institution-terms` | Institution accounts; the school is the data fiduciary and the shop is its processor; parental consent; deletion; signatures and seals |
 
-**Privacy policy:** I added "Website visits" and "Complaints" sections in English and Hindi.
+Also changed:
+- **Checkout tick** now says the customer owns or has permission for every upload and that it follows the Content policy. A Content policy link sits next to Terms and Refunds.
+- **Institution sign-up** now links to the Terms and the School data terms.
+- **ID-document texts** (FAQ, footer, privacy) no longer suggest the shop makes PVC Aadhaar or PAN cards.
 
-## Legal and consent: what applies to your products
+## 2. What the software now enforces
 
-These are the risks I know of for your product types, highest first. Use them as a checklist for a lawyer, not as the final word.
+| Safeguard | Where | How it works |
+|---|---|---|
+| **Agreement to the policies** | Website checkout, school orders, counter and staff-entered orders | No order can be placed without it: the server refuses the order. The order stores the time, the policy version and who recorded it (the customer online, or the staff member at the counter) |
+| **Declaration for each risky product** | Product page notice, checkout, counter form | Each product carries a *legal check* (see section 3). The customer sees the declaration on the product page and must tick it at checkout. The server refuses the order without it and stores the exact wording on the order. The customer can see it later on their order page |
+| **Content check before printing** | Admin → order → *Legal check* card | For certificates, bill books, letterheads, flyers, banners, posters, logos, stickers, visiting cards and wedding cards, the order **cannot be moved to printing** until a staff member records what they checked. Only the owner can override, with a reason |
+| **Printing rules for staff** | Admin panel, on first sign-in | Staff and the owner must read and accept 10 printing rules before using the panel, and again whenever the rules change. The owner sees who has accepted them |
+| **Legal & safety page** | Admin → System → Legal & safety | Policy links, risky products with what to check and which law applies, orders waiting for a check, missing shop details, file deletion periods, staff acceptance and the owner checklist. The dashboard shows an alert when something needs attention |
+| **Automatic file deletion** | Background job | ID documents: 30 days after completion. All other order files and proofs: 90 days (Admin → Settings → Privacy). The privacy policy states both |
 
-1. **Aadhaar / PAN PVC cards (highest risk)**
-   - UIDAI has publicly advised against PVC Aadhaar copies printed in the open market, and recommends people order the official PVC card from UIDAI. Check its current position.
-   - Ask for an explicit tick at upload: "This is my own document, or I have the holder's permission". I can add it.
-   - Call the product a "PVC copy of your document", never an official card.
-   - Refuse altered documents and anyone else's ID.
-   - Your app already stores these files privately and deletes them automatically. Keep it that way.
-2. **School ID cards, rosters and student photos (children's data)**
-   - India's data protection law (the DPDP Act) requires verifiable parental consent for children's data.
-   - The school collects that consent. You only process the data on its behalf.
-   - Sign a short data-processing agreement with each school: print only, keep data secure, delete on request, never use photos for marketing.
-3. **Customer artwork: logos, photos, banners, wedding cards**
-   - Get a "I own or have permission to use what I upload" tick at checkout.
-   - Refuse obscene, defamatory or copied-brand work.
-   - **Election posters and pamphlets:** the law requires the printer's and publisher's name and address on them, plus a declaration from the publisher. Check this with the lawyer before taking any.
-   - Never print government emblems, police or army insignia, fake certificates or marksheets.
-4. **Online-shop rules (Consumer Protection E-Commerce Rules)**
-   - Show your legal name, address, customer care contact and grievance officer (now built).
-   - Acknowledge complaints within 48 hours and resolve them within a month (now stated in the privacy policy).
-   - No fake urgency, hidden fees or pre-ticked extras.
-5. **Consent design**
-   - Agreeing to terms to place an order is separate from marketing permission.
-   - Marketing permission must be optional, unticked by default and easy to withdraw.
-   - Your checkout already uses an explicit confirm tick, and email has an unsubscribe link.
-6. **Records and incidents**
-   - Keep GST invoices for the period tax law requires (roughly 6 years). Your app keeps invoices.
-   - Report cyber incidents to CERT-In within 6 hours.
-   - Under the DPDP Act, a data breach must be reported to the regulator and to the people affected.
-7. **Timing**
-   - The DPDP Rules come into force in phases. The material you pasted says the main consent provisions start 18 months after notification, and new e-commerce amendments start on 1 January 2027.
-   - I can't verify these dates. Have your lawyer confirm them.
+The legal check of each product is set in **Admin → Products & prices → (product) → Legal check**. Existing products are marked by running `npm run legal-checks -w backend` once on the live database. The script changes only products still set to "None".
 
-## How to protect yourself as the owner
+## 3. Products ranked by legal risk
 
-- **Have it reviewed:** a local lawyer reviews the Terms, Privacy, Refund and Shipping pages and the school agreement once, then yearly. A CA confirms GST, and that your Shops & Establishments registration is current.
-- **Train the counter:** a written list of what you refuse to print (above), with staff told to check it.
-- **Keep evidence:**
-  - The audit log already records who changed what.
-  - Consent ticks should be stored with a date. I can add that.
-- **Act on complaints quickly:** most legal trouble starts as an ignored complaint.
-- **No guarantees:** nobody can certify you "fully compliant" from code. The app can make good behaviour the default, but the legal sign-off has to come from a professional.
+### High risk: refuse, or print only with proof
 
-**Next:** do you want me to build the three consent ticks? They are the ID-document declaration, the artwork-rights tick at checkout, and saving consent with a date. Nothing is committed yet.
+| Product | What can go wrong | Law involved | How to stay safe |
+|---|---|---|---|
+| **PVC Aadhaar / PAN / voter ID cards** (being retired) | Look-alike government cards; UIDAI has warned against PVC copies made in the open market; misuse of other people's IDs | Aadhaar Act 2016; forgery under the Bharatiya Nyaya Sanhita (BNS) | Run `npm run retire-pvc -w backend` on the live database and commit the change. Do not sell these at the counter either. Photocopies of a customer's own document only |
+| **Certificate printing** (sold to the public) | Fake marksheets, degrees, experience letters, sports or course certificates | BNS forgery sections (336–340); cheating | Print only for the organisation that issues them, with its letterhead or a request from it. Consider making it quote-only for the public, so staff see every job first |
+| **Bill book (duplicate)** | Bill books with someone else's GSTIN, used for fake GST invoices | CGST Act (fake invoices); BNS forgery | Ask for the GST registration certificate and keep a copy with the order |
+| **Hand bills, flyers, flex banners, roll-up standees, A3 posters, school pamphlets** | Election material without the printer's declaration; hate speech; illegal adverts (cures, sex determination, guaranteed returns); defamation | Representation of the People Act 1951, section 127A; BNS (promoting enmity, obscenity, defamation); Drugs and Magic Remedies Act 1954; PCPNDT Act 1994 | Election work only with the signed publisher's declaration. Print the shop's and the publisher's name on it and send the copy to the District Election Officer. Keep a register of these jobs. Staff read every flyer before printing |
+| **Logo stickers, logo key chains, visiting cards, letterheads** | Copied brand logos (counterfeit stickers), "Police", "Press", "Govt of India" or "Army" vehicle stickers, impersonation of a company or official | Trade Marks Act 1999; State Emblem of India (Prohibition of Improper Use) Act 2005; Emblems and Names Act 1950; Motor Vehicles rules | Brand logos only for the brand owner. No emblem or "Police" or "Press" work without proof of entitlement |
+
+### Medium risk: allowed, with care
+
+| Product | What can go wrong | How to stay safe |
+|---|---|---|
+| **Student / teacher ID cards, out-pass cards, student list with photos** | Children's personal data. The DPDP Act needs verifiable parental consent, and bans tracking children | Now covered by the School data terms. Also get each school to **sign** a printed copy once. Never use student photos as samples. Delete lists when a school leaves |
+| **Report cards, fee cards, fee receipt books** | Forged report cards or receipts | Already sold to approved institutions only. Keep it that way, and print signatures or seals only on orders from that school's account |
+| **Photo prints, frames, photo key chains, name slips, photo calendars, passport photos** | Someone else's photos, celebrity or stock images, intimate images, children's photos without a parent | Covered by the checkout tick and the Content policy. Staff refuse obviously private or copied images. For passport photos, don't promise that an authority will accept them |
+| **Notes, PPT and colour prints, project files (typing)** | Photocopying whole copyrighted books or paid coaching material for resale | Study extracts for personal use are generally treated as fair dealing (DU photocopy case, Delhi High Court, 2016). Refuse bulk copies of whole books for sale. Project files: typing and binding only; do not advertise writing projects |
+| **Wedding, engagement and save-the-date cards** | Invitations for an under-age marriage | Prohibition of Child Marriage Act 2006 punishes anyone who promotes such a marriage, and some districts tell printers to check ages. Look at the dates of birth on the card details, and ask for proof of age when in doubt |
+
+### Low risk
+
+Spiral notes copies, school diaries, homework booklets, medals, shields, ties and belts (school's own logo), envelopes, birthday and festival cards, shagun envelopes (as long as there are no currency images).
+
+## 4. Website-level findings
+
+| # | Finding | Risk | Action |
+|---|---|---|---|
+| W1 | Legal name, address and grievance officer appear only once filled in **Admin → Settings**. The seed address is a placeholder ("Main Market, Your City") | E-Commerce Rules 2020 require them. Razorpay also checks them | **Owner:** fill in real values before going live |
+| W2 | Ordinary order files were kept with no time limit | The DPDP Act expects data to be deleted once its purpose is over | **Done:** deleted 90 days after the order is completed (can be changed in Settings) |
+| W3 | The server did not store that the customer agreed, when, or to what | Weak evidence in a dispute | **Done:** every order stores the consent record and the exact declarations |
+| W4 | `AUDIT.md` F1: a customer can be charged twice for the same cart | The refund policy now promises a full refund of double payments, so this bug costs refunds and complaints | Fix F1 |
+| W5 | The **Prices include GST** setting is on. If it is ever switched off, product pages do not say "+ GST", but checkout adds it | Drip pricing is a banned dark pattern (Guidelines for Prevention and Regulation of Dark Patterns 2023) | Keep it on, or show "+ GST" on product pages first |
+| W6 | Claims such as "Same-day on most prints" | Misleading advertisement under the Consumer Protection Act if not true | Keep claims true. Change them if the shop gets slower |
+| W7 | Reviews are marked "verified purchase" and moderated | Removing genuine negative reviews or adding fake ones is unfair trade practice | Moderate only for abuse, spam or private data |
+| W8 | The name "Printing Galaxy" and its logo | A clash with an existing trademark could force a rename | Lawyer: run a trademark search, and consider filing for the mark |
+
+## 5. Owner checklist
+
+1. Fill in the registered name, address, GSTIN and grievance officer in Admin → Settings (W1).
+2. Run `npm run retire-pvc -w backend` and `npm run legal-checks -w backend` on the live site. Stop PVC ID cards at the counter too.
+3. Print the Content policy and pin it at the counter. Tell staff that every flyer, banner, certificate, bill book and logo job is checked against it.
+4. Keep a folder for proof copies: GST certificates for bill books, letters for certificates, publisher declarations for election work.
+5. Get each school to sign the School data terms once.
+6. Have a lawyer review the six policy pages, then once a year. Have a CA confirm GST and your Shops & Establishments registration.
+7. Data breaches: report cyber incidents to CERT-In within 6 hours. Tell affected people and the Data Protection Board as the DPDP Rules require.
+8. Answer every complaint within 48 hours. Most legal trouble starts as an ignored complaint.
+
+## 6. Questions for the lawyer
+
+- **DPDP Rules timing:** the Rules were notified in November 2025, with most duties applying about 18 months later. Confirm the exact dates.
+- **Cancellation charges:** the E-Commerce Rules say a seller should not charge for cancellation unless it bears similar charges when it cancels. The refund policy keeps only the cost of work already done after production starts. Confirm that this is acceptable.
+- **Faulty items:** confirm the 3-day window for reporting them.
+- **Court jurisdiction:** the Terms name the courts of the shop's district. Add the city by name once confirmed.
+- **Election material:** confirm the current procedure for sending the publisher's declaration to the District Election Officer.
+- **Hindi version:** both language versions are live, and the English version prevails. Confirm the Hindi wording.

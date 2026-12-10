@@ -17,6 +17,7 @@ const SEGMENT_LABEL: Record<string, string> = {
   audit: 'Audit log',
   system: 'System activity',
   reports: 'Reports',
+  legal: 'Legal & safety',
   inventory: 'Materials & stock',
   'bulk-jobs': 'Bulk card lists',
   students: 'Students & staff',

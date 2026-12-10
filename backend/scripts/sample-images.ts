@@ -80,16 +80,6 @@ const mark = (x: number, y: number, s: number, fill = NAVY) =>
 type Mockup = (p: Palette, label?: string) => string;
 
 const MOCKUPS: Record<string, Mockup> = {
-  /** Generic PVC copy of an identity document: never a replica of a real government design. */
-  idCard: (p, label = 'ID CARD') => `<g filter="url(#sh)" transform="rotate(-6 600 400)">
-      <rect x="290" y="210" width="620" height="390" rx="28" fill="${p.paper}"/>
-      <rect x="290" y="210" width="620" height="92" rx="28" fill="${NAVY}"/><rect x="290" y="270" width="620" height="32" fill="${NAVY}"/>
-      ${text(330, 270, 32, '#fff', 'PVC COPY', 700, 'start')}
-      <rect x="690" y="236" width="190" height="44" rx="22" fill="${AMBER}"/>${text(785, 267, 22, NAVY, label, 800)}
-      ${person(330, 330, 150, 190, TINT)}
-      ${lines(510, 345, 5, 340, LINE, 34, 14)}
-      ${text(510, 565, 40, INK, 'XXXX XXXX 1234', 700, 'start')}
-    </g>`,
   schoolId: (p, label = 'STUDENT') => `<g filter="url(#sh)">
       <path d="M560 60 L600 210 L640 60" stroke="${CYAN}" stroke-width="22" fill="none"/>
       <rect x="440" y="190" width="320" height="500" rx="26" fill="${p.paper}"/>
@@ -420,13 +410,8 @@ const MOCKUPS: Record<string, Mockup> = {
     </g>`,
 };
 
-/** Each product its own picture; the PVC and school cards say which one they are. */
+/** Each product its own picture; the school cards say which one they are. */
 const PRODUCT_MOCKUP: Record<string, [string, string?]> = {
-  'aadhaar-pvc-card': ['idCard', 'AADHAAR'],
-  'pan-pvc-card': ['idCard', 'PAN'],
-  'voter-id-pvc-card': ['idCard', 'VOTER ID'],
-  'ration-pvc-card': ['idCard', 'RATION'],
-  'driving-licence-pvc-card': ['idCard', 'LICENCE'],
   'notes-print-bw': ['document'],
   'colour-notes-print': ['colourNotes'],
   'ppt-print': ['slides'],
@@ -477,7 +462,6 @@ const PRODUCT_MOCKUP: Record<string, [string, string?]> = {
 function mockupFor(slug: string, category: string): [string, string?] {
   const known = PRODUCT_MOCKUP[slug];
   if (known) return known;
-  if (category === 'pvc-cards') return ['idCard'];
   if (/id-card/.test(slug)) return ['schoolId'];
   if (/diary/.test(slug)) return ['diary'];
   if (/spiral|notebook/.test(slug)) return ['spiral'];
@@ -504,7 +488,6 @@ function mockupFor(slug: string, category: string): [string, string?] {
 }
 
 const CATEGORY_MOCKUP: Record<string, string> = {
-  'pvc-cards': 'idCard',
   'student-printing': 'spiral',
   gifts: 'frame',
   'school-works': 'schoolId',

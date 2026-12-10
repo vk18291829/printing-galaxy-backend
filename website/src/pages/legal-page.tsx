@@ -9,9 +9,36 @@ import { LEGAL_PAGES, type LegalKind } from '@/lib/legal';
 import { cn } from '@/lib/utils';
 
 /** Last time the policy text changed. */
-const UPDATED = '2026-10-27';
+const UPDATED = '2026-12-10';
 
-/** Terms, privacy, refund and shipping policies (required for Razorpay live payments). */
+/**
+ * A section body: each line is a paragraph, and a run of lines starting "• " becomes a bullet list.
+ */
+function Body({ text }: { text: string }) {
+  const blocks: (string | string[])[] = [];
+  for (const line of text.split('\n')) {
+    if (line.startsWith('• ')) {
+      const last = blocks.at(-1);
+      if (Array.isArray(last)) last.push(line.slice(2));
+      else blocks.push([line.slice(2)]);
+    } else blocks.push(line);
+  }
+  return (
+    <div className="space-y-2 text-base leading-relaxed text-foreground/80">
+      {blocks.map((b, i) =>
+        Array.isArray(b) ? (
+          <ul key={i} className="list-disc space-y-1 pl-5 marker:text-brand-amber">
+            {b.map((item) => <li key={item}>{item}</li>)}
+          </ul>
+        ) : (
+          <p key={i}>{b}</p>
+        ),
+      )}
+    </div>
+  );
+}
+
+/** Terms, privacy, refund, shipping, content and school-data policies (Razorpay needs the first four). */
 export default function LegalPage({ kind }: { kind: LegalKind }) {
   const { t, i18n } = useTranslation();
   const { data: settings } = usePublicSettings();
@@ -53,7 +80,7 @@ export default function LegalPage({ kind }: { kind: LegalKind }) {
                 <span className="grid size-8 shrink-0 place-items-center rounded-full bg-brand-navy text-sm font-bold text-white tabular-nums">{i + 1}</span>
                 <section className="min-w-0 space-y-1.5 pt-0.5">
                   <h2 className="text-lg font-semibold text-foreground">{heading}</h2>
-                  <p className="text-base leading-relaxed text-foreground/80">{body}</p>
+                  <Body text={body} />
                 </section>
               </li>
             ))}

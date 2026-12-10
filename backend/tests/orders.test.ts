@@ -4,7 +4,7 @@ import { CategoryModel } from '@/modules/catalog/category.model';
 import { ProductModel } from '@/modules/catalog/product.model';
 import { OrderModel } from '@/modules/orders/order.model';
 import { FileModel } from '@/modules/uploads/file.model';
-import { api, bearer, binary, connectTestDb, customerToken, disconnectTestDb, pdfWithPages, seedBasics, staffToken, upload } from './helpers';
+import { api, bearer, binary, connectTestDb, customerToken, disconnectTestDb, pdfWithPages, seedBasics, staffToken, upload, CONSENT } from './helpers';
 
 let seed: Awaited<ReturnType<typeof seedBasics>>;
 let customer: string;
@@ -31,7 +31,7 @@ describe('orders', () => {
       .post('/api/v1/orders')
       .set(bearer(customer))
       // The client claims 1 page; the server uses the counted 120.
-      .send({ items: [{ productId: seed.products.notes._id, pageCount: 1, copies: 3, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.notes._id, pageCount: 1, copies: 3, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     expect(res.body.items[0].units).toBe(360);
     expect(res.body.totals.total).toBe(432);
@@ -69,7 +69,7 @@ describe('orders', () => {
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(customer))
-      .send({ items: [{ productId: seed.products.project._id, quantity: 1, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.project._id, quantity: 1, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     expect(created.body.status).toBe('quote_pending');
     await api().get(`/api/v1/orders/${created.body._id}/invoice`).set(bearer(customer)).expect(409);
@@ -103,7 +103,7 @@ describe('orders', () => {
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(customer))
-      .send({ items: [{ productId: seed.products.pvc._id, quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.pvc._id, quantity: 1, fileIds: [file._id] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     for (const status of ['printing', 'ready']) {
       await api().patch(`/api/v1/admin/orders/${created.body._id}/status`).set(bearer(admin)).send({ status }).expect(200);
@@ -126,7 +126,7 @@ describe('proof approval for personalised school items', () => {
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(token))
-      .send({ items: [{ productId: seed.products.medal._id, quantity: 25, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.medal._id, quantity: 25, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     expect(created.body.audience).toBe('institution');
     expect(created.body.totals.total).toBe(25 * 45);
@@ -156,7 +156,7 @@ describe('institution quote requests', () => {
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(token))
-      .send({
+      .send({ consent: CONSENT,
         items: [{ productId: seed.products.medal._id, quantity: 40, fileIds: [], customSize: { width: 70, height: 70, unit: 'mm' } }],
         fulfilment: { method: 'pickup' },
         paymentMethod: 'counter',
@@ -190,7 +190,7 @@ describe('institution quote requests', () => {
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(token))
-      .send({ items: [{ productId: seed.products.medal._id, quantity: 100, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter', requestQuote: true })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.medal._id, quantity: 100, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter', requestQuote: true })
       .expect(201);
     expect(created.body.status).toBe('quote_pending');
     // The list price is kept as the starting estimate for staff.
@@ -212,7 +212,7 @@ describe('walk-in orders with the customer files', () => {
     const created = await api()
       .post('/api/v1/admin/orders/walk-in')
       .set(bearer(admin))
-      .send({
+      .send({ consent: CONSENT,
         customer: { name: 'Ravi', phone: '9812300001' },
         items: [
           { productId: notes, pageCount: 1, copies: 1, fileIds: [file._id] },
@@ -268,6 +268,7 @@ describe('orders for an institution entered by staff', () => {
 
     const key = 'staff-school-order-1';
     const body = {
+      consent: CONSENT,
       institutionId: schoolId,
       items: [{ productId: seed.products.medal._id, quantity: 25, fileIds: [] }],
       fulfilment: { method: 'pickup' },
@@ -293,7 +294,7 @@ describe('orders for an institution entered by staff', () => {
     await api()
       .post('/api/v1/admin/orders/institution-order')
       .set(bearer(admin))
-      .send({ institutionId: String(seed.institutions.pendingSchool._id), items: [{ productId: seed.products.medal._id, quantity: 25, fileIds: [] }], fulfilment: { method: 'pickup' } })
+      .send({ consent: CONSENT, institutionId: String(seed.institutions.pendingSchool._id), items: [{ productId: seed.products.medal._id, quantity: 25, fileIds: [] }], fulfilment: { method: 'pickup' } })
       .expect(409);
   });
 });
@@ -304,7 +305,7 @@ describe('status follows actions', () => {
     const created = await api()
       .post('/api/v1/orders')
       .set(bearer(token))
-      .send({ items: [{ productId: seed.products.medal._id, quantity: 20, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.medal._id, quantity: 20, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     const url = `/api/v1/admin/orders/${created.body._id}/status`;
     for (const status of ['proof_sent', 'approved', 'out_for_delivery', 'picked_up']) {
@@ -355,7 +356,7 @@ describe('order segments and due dates', () => {
       pricing: { retail: { enabled: true, minQty: 1, tiers: [{ minQty: 1, unitPrice: 2 }] }, institution: { enabled: false } },
     });
     const business = await api().post('/api/v1/orders').set(bearer(customer))
-      .send({ items: [{ productId: card._id, quantity: 100, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: card._id, quantity: 100, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     expect(business.body.segment).toBe('business');
     // Two working days later (Sundays skipped), never before today.
@@ -363,7 +364,7 @@ describe('order segments and due dates', () => {
     expect(due.getTime()).toBeGreaterThan(Date.now() + 24 * 3600_000);
 
     const school = await api().post('/api/v1/orders').set(bearer(await (await import('./helpers')).institutionToken('school@test.in')))
-      .send({ items: [{ productId: seed.products.medal._id, quantity: 20, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
+      .send({ consent: CONSENT, items: [{ productId: seed.products.medal._id, quantity: 20, fileIds: [] }], fulfilment: { method: 'pickup' }, paymentMethod: 'counter' })
       .expect(201);
     expect(school.body.segment).toBe('institution');
 

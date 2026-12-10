@@ -19,6 +19,7 @@ import {
   IconReceipt,
   IconReportAnalytics,
   IconSettings,
+  IconShieldCheck,
   IconSpeakerphone,
   IconStars,
   IconTags,
@@ -51,6 +52,7 @@ import {
 import { Sheet, SheetContent, SheetTitle } from '@/components/ui/sheet';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { AlertsBell, AlertWatcher } from '@/features/alerts/alerts';
+import { RulesGate } from '@/features/legal/legal';
 import { useStaffLogout } from '@/features/auth/api';
 import type { Permission } from '@/lib/permissions';
 import { PushToggle } from '@/lib/push';
@@ -112,6 +114,7 @@ const NAV: { section: string; items: NavItem[] }[] = [
     section: 'System',
     items: [
       { to: '/reports', label: 'Reports', icon: IconReportAnalytics, perm: 'reports' },
+      { to: '/legal', label: 'Legal & safety', icon: IconShieldCheck },
       { to: '/settings', label: 'Settings', icon: IconSettings, adminOnly: true },
       { to: '/audit', label: 'Audit log', icon: IconHistory, adminOnly: true },
       { to: '/system', label: 'System activity', icon: IconActivityHeartbeat, adminOnly: true },
@@ -523,6 +526,7 @@ export function AdminLayout() {
       </div>
       <BottomTabs onMore={() => setMobileOpen(true)} />
       {user?.role !== 'delivery' && <AlertWatcher />}
+      <RulesGate />
     </TooltipProvider>
   );
 }

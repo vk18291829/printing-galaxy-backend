@@ -44,6 +44,7 @@ import { useLocalized } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import type { Product, Quote } from '@/types/api';
 import { categoryHome } from '@/features/catalog/sections';
+import { isLegalCheck, LegalNotice } from '@/features/legal/legal';
 
 function defaultOptions(product: Product) {
   return Object.fromEntries(
@@ -465,6 +466,8 @@ export default function ProductPage() {
               ))}
             </div>
           </header>
+
+          {isLegalCheck(product.legalCheck) && <LegalNotice kind={product.legalCheck} />}
 
           {audienceBlocked ? (
             <LockedCard forInstitutions={sectionOf(product) === 'institution'} className="p-5 sm:p-6" />

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PRODUCT_LEGAL_CHECKS } from '@/modules/legal/legal-checks';
 import { AUDIENCES } from '@/common/types';
 import { indianPhone, localized, localizedOptional, objectId } from '@/common/validation';
 import { PRODUCT_UNITS, PRODUCT_WORKFLOWS } from './product.model';
@@ -71,6 +72,7 @@ export const productInputSchema = z.object({
   acceptedFileTypes: z.array(z.string().trim().toLowerCase()).default(['pdf', 'jpg', 'png']),
   uploadHint: localizedOptional.optional(),
   sensitive: z.boolean().default(false),
+  legalCheck: z.enum(PRODUCT_LEGAL_CHECKS).optional(),
   options: z.array(optionSchema).default([]),
   pricing: z.object({ retail: priceBookSchema, institution: priceBookSchema }),
   leadTimeDays: z.coerce.number().int().min(0).max(60).default(1),

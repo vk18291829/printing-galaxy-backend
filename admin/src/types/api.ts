@@ -76,6 +76,8 @@ export interface Product {
   acceptedFileTypes: string[];
   uploadHint: LocalizedString;
   sensitive: boolean;
+  /** Legal risk: what customers declare before ordering and staff check before printing. */
+  legalCheck?: ProductLegalCheck;
   options: ProductOption[];
   pricing: Record<Audience, PriceBook>;
   leadTimeDays: number;
@@ -135,6 +137,9 @@ export interface User {
   permissions?: string[];
   language: 'en' | 'hi';
   addresses: Address[];
+  /** When the staff member accepted the printing rules, and which version. */
+  rulesAcceptedAt?: string;
+  rulesVersion?: string;
 }
 
 export type InstitutionType = 'school' | 'college' | 'coaching' | 'enterprise';
@@ -205,6 +210,7 @@ export interface OrderItem {
   productSlug: string;
   workflow: ProductWorkflow;
   unit: ProductUnit;
+  legalCheck?: ProductLegalCheck;
   options: SelectedOption[];
   quantity: number;
   copies: number;
@@ -289,4 +295,37 @@ export interface PublicSettings {
   tax: { enabled: boolean; rate: number; pricesIncludeTax: boolean };
   delivery: { enabled: boolean; fee: number; freeAbove: number };
   payments: { onlineEnabled: boolean; counterEnabled: boolean; onlineTimeoutMinutes?: number; quotePaymentDays?: number };
+}
+
+export type LegalCheckKind = 'certificate' | 'business' | 'public_notice' | 'brand' | 'wedding' | 'photo' | 'study' | 'student_data';
+export type ProductLegalCheck = LegalCheckKind | 'none';
+
+export interface LegalCheck {
+  label: LocalizedString;
+  risk: 'high' | 'medium';
+  declaration: LocalizedString;
+  staffChecks: string[];
+  staffReview: boolean;
+  law: string;
+}
+
+export interface OrderConsent {
+  acceptedAt: string;
+  version: string;
+  channel: 'online' | 'counter' | 'staff';
+  byKind?: 'user' | 'institution';
+  recordedBy?: string;
+  declarations: { kind: LegalCheckKind; text: string }[];
+}
+
+export interface LegalReview {
+  at: string;
+  by: string;
+  byName?: string;
+  note?: string;
+}
+
+export interface ConsentInput {
+  terms: true;
+  declarations: LegalCheckKind[];
 }

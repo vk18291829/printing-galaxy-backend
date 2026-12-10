@@ -76,6 +76,8 @@ export interface Product {
   acceptedFileTypes: string[];
   uploadHint: LocalizedString;
   sensitive: boolean;
+  /** Legal risk: the declaration a customer gives before ordering (see /legal). */
+  legalCheck?: LegalCheckKind | 'none';
   options: ProductOption[];
   pricing: Record<Audience, PriceBook>;
   leadTimeDays: number;
@@ -104,6 +106,8 @@ export interface SelectedOption {
 
 export interface Quote {
   audience: Audience;
+  /** The product's legal check: the declaration the customer gives at checkout. */
+  legalCheck?: LegalCheckKind | 'none';
   unit: ProductUnit;
   units: number;
   quantity: number;
@@ -253,6 +257,8 @@ export interface Order {
   reference?: string;
   quote?: { requested?: boolean; sentAt?: string; validUntil?: string; acceptedAt?: string };
   cancelReason?: string;
+  /** What the customer agreed to when ordering. */
+  consent?: OrderConsent;
   /** Pickup / delivery code; only sent while the customer needs it. */
   handoverCode?: string;
   refunds?: { _id: string; amount: number; status: 'refund_pending' | 'refunded' | 'failed'; provider: string; createdAt: string }[];
@@ -345,3 +351,31 @@ export interface ProductReviews {
 }
 
 export type ReviewHighlight = Review & { product: Pick<Product, '_id' | 'name' | 'slug' | 'images' | 'icon'> };
+
+export type LegalCheckKind = 'certificate' | 'business' | 'public_notice' | 'brand' | 'wedding' | 'photo' | 'study' | 'student_data';
+
+export interface LegalCheck {
+  label: LocalizedString;
+  risk: 'high' | 'medium';
+  declaration: LocalizedString;
+  staffChecks: string[];
+  staffReview: boolean;
+  law: string;
+}
+
+export interface LegalInfo {
+  version: string;
+  checks: Record<LegalCheckKind, LegalCheck>;
+}
+
+export interface OrderConsentInput {
+  terms: true;
+  declarations: LegalCheckKind[];
+}
+
+export interface OrderConsent {
+  acceptedAt: string;
+  version: string;
+  channel: 'online' | 'counter' | 'staff';
+  declarations: { kind: LegalCheckKind; text: string }[];
+}

@@ -6,6 +6,7 @@ import { adminBulkRouter } from '@/modules/bulk/bulk.admin.routes';
 import { adminCatalogRouter } from '@/modules/catalog/catalog.admin.routes';
 import { adminInstitutionsRouter } from '@/modules/institutions/institutions.admin.routes';
 import { adminRosterRouter } from '@/modules/roster/roster.routes';
+import { adminLegalRouter } from '@/modules/legal/legal.routes';
 import { adminInventoryRouter } from '@/modules/inventory/inventory.admin.routes';
 import { adminMarketingRouter } from '@/modules/marketing/marketing.admin.routes';
 import { adminPromoRouter } from '@/modules/marketing/promo.admin.routes';
@@ -33,6 +34,7 @@ adminRouter.use('/institutions/:institutionId/roster', requirePermission('instit
 adminRouter.use('/institutions', adminInstitutionsRouter);
 adminRouter.use('/users', adminUsersRouter);
 adminRouter.use('/settings', adminSettingsRouter);
+adminRouter.use('/legal', adminLegalRouter);
 adminRouter.use('/inventory', adminInventoryRouter);
 adminRouter.use('/bulk-jobs', adminBulkRouter);
 adminRouter.use('/reviews', adminReviewsRouter);

@@ -26,6 +26,7 @@ import { VideoEditor } from '@/features/catalog/components/video-editor';
 import { OptionsEditor } from '@/features/catalog/components/options-editor';
 import { PriceBookEditor } from '@/features/catalog/components/price-book-editor';
 import { FILE_TYPES, type ProductFormValues } from '@/features/catalog/components/product-form-types';
+import { LEGAL_CHECK_OPTIONS } from '@/features/legal/order';
 import { en } from '@/lib/l10n';
 import { cn } from '@/lib/utils';
 
@@ -50,6 +51,7 @@ function toForm(p?: AdminProduct & { category: string | { _id: string } }): Prod
     acceptedFileTypes: p?.acceptedFileTypes ?? ['pdf', 'jpg', 'png'],
     uploadHint: loc(p?.uploadHint),
     sensitive: p?.sensitive ?? false,
+    legalCheck: p?.legalCheck ?? 'none',
     options:
       p?.options.map((o) => ({
         key: o.key,
@@ -372,6 +374,26 @@ export default function ProductFormPage() {
                   </label>
                 )}
               />
+              <Field label="Legal check" hint="What customers must declare before ordering. Items marked “staff check” cannot go to printing until staff check the content.">
+                <Controller
+                  control={control}
+                  name="legalCheck"
+                  render={({ field }) => (
+                    <Select value={field.value} onValueChange={field.onChange}>
+                      <SelectTrigger>
+                        <SelectValue />
+                      </SelectTrigger>
+                      <SelectContent>
+                        {LEGAL_CHECK_OPTIONS.map((o) => (
+                          <SelectItem key={o.value} value={o.value}>
+                            {o.label}
+                          </SelectItem>
+                        ))}
+                      </SelectContent>
+                    </Select>
+                  )}
+                />
+              </Field>
               <Field label="Accepted file types">
                 <Controller
                   control={control}

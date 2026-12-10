@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { addressInput, objectId } from '@/common/validation';
 import { CARD_KINDS, FIELD_KEYS } from './card-kinds';
+import { consentInput } from '@/modules/legal/consent';
 
 const hex = z.string().regex(/^#[0-9a-fA-F]{6}$/, 'Use a colour like #1D6CF0');
 
@@ -31,6 +32,7 @@ export const bulkOrderInput = z
     fulfilment: z.object({ method: z.enum(['pickup', 'delivery']), address: addressInput.optional() }),
     paymentMethod: z.enum(['online', 'counter']),
     customerNote: z.string().trim().max(1000).optional(),
+    consent: consentInput,
   })
   .refine((v) => v.fulfilment.method === 'pickup' || v.fulfilment.address, {
     message: 'Delivery address is required',

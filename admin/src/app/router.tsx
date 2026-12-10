@@ -32,6 +32,7 @@ const DeliveriesPage = lazy(() => import('@/pages/delivery/deliveries-page'));
 const ReviewsPage = lazy(() => import('@/pages/reviews/reviews-page'));
 const BannersPage = lazy(() => import('@/pages/marketing/banners-page'));
 const PromotionsPage = lazy(() => import('@/pages/marketing/promotions-page'));
+const LegalPage = lazy(() => import('@/pages/system/legal-page'));
 
 const page = (node: ReactNode, adminOnly = false) => (
   <Suspense fallback={<PageLoader />}>{adminOnly ? <RequireAdmin>{node}</RequireAdmin> : node}</Suspense>
@@ -87,6 +88,7 @@ const routes: RouteObject[] = [
       { path: 'bulk-jobs', element: page(<BulkJobsPage />) },
       { path: 'bulk-jobs/:id', element: page(<BulkJobDetailPage />) },
       { path: 'deliveries', element: page(<DeliveriesPage />) },
+      { path: 'legal', element: page(<LegalPage />) },
       { path: '*', element: <NotFound /> },
     ],
   },

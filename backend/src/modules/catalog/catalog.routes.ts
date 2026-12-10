@@ -159,5 +159,6 @@ catalogRouter.post('/pricing/quote', optionalAuth, validate({ body: quoteSchema 
   if (!product) throw ApiError.notFound('Product');
   const ctx = await resolvePricingContext(req.auth);
   const [allowed] = await restrictToCategoryAudience([product], ctx.audience);
-  res.json(quoteProduct(allowed!, ctx.audience, input, ctx.discountPercent));
+  // The legal check lets the checkout ask for the right declaration, even for carts saved earlier.
+  res.json({ ...quoteProduct(allowed!, ctx.audience, input, ctx.discountPercent), legalCheck: allowed!.legalCheck ?? 'none' });
 });

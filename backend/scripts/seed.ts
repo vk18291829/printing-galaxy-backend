@@ -9,6 +9,7 @@ import { env } from '@/config/env';
 import { hashPassword } from '@/modules/auth/auth.service';
 import { CategoryModel } from '@/modules/catalog/category.model';
 import { ProductModel } from '@/modules/catalog/product.model';
+import { legalCheckFor } from '@/modules/legal/product-checks';
 import { InstitutionModel } from '@/modules/institutions/institution.model';
 import { BannerModel } from '@/modules/marketing/banner.model';
 import { getSettings } from '@/modules/settings/settings.model';
@@ -102,22 +103,10 @@ const tieBeltSize = {
 };
 
 const SPEC_CARD = '8.6 × 5.4 cm';
-const idUploadHint = L(
-  'Upload a clear scan or photo of the front and back.',
-  'आगे और पीछे की साफ़ स्कैन या फ़ोटो अपलोड करें।',
-);
 
 // ── Catalogue ───────────────────────────────────────────────────────────────
 
 const categories = [
-  {
-    slug: 'pvc-cards',
-    name: L('PVC Card Printing', 'पीवीसी कार्ड प्रिंटिंग'),
-    description: L('Durable wallet-size copies of your ID cards.', 'आपके पहचान पत्रों की टिकाऊ वॉलेट साइज़ कॉपी।'),
-    icon: 'id',
-    audiences: ['retail'],
-    sortOrder: 1,
-  },
   {
     slug: 'student-printing',
     name: L('Student Printing', 'स्टूडेंट प्रिंटिंग'),
@@ -154,32 +143,7 @@ const categories = [
 
 type ProductSeed = Record<string, unknown> & { slug: string; category: string };
 
-const pvc = (slug: string, name: ReturnType<typeof L>, sortOrder: number): ProductSeed => ({
-  slug,
-  category: 'pvc-cards',
-  name,
-  shortDescription: L('Waterproof PVC card, exact wallet size.', 'वाटरप्रूफ़ पीवीसी कार्ड, सही वॉलेट साइज़।'),
-  icon: 'id',
-  unit: 'card',
-  workflow: 'identity',
-  specs: [SPEC_CARD, 'PVC 760 micron'],
-  requiresUpload: true,
-  acceptedFileTypes: ['pdf', 'jpg', 'png'],
-  uploadHint: idUploadHint,
-  sensitive: true,
-  options: [cardFinish],
-  pricing: { retail: book(1, [1, 60], [5, 50]), institution: disabled },
-  leadTimeDays: 0,
-  sortOrder,
-});
-
 const products: ProductSeed[] = [
-  pvc('aadhaar-pvc-card', L('Aadhaar PVC Card', 'आधार पीवीसी कार्ड'), 1),
-  pvc('pan-pvc-card', L('PAN PVC Card', 'पैन पीवीसी कार्ड'), 2),
-  pvc('voter-id-pvc-card', L('Voter ID PVC Card', 'वोटर आईडी पीवीसी कार्ड'), 3),
-  pvc('ration-pvc-card', L('Ration Card (PVC)', 'राशन कार्ड (पीवीसी)'), 4),
-  pvc('driving-licence-pvc-card', L('Driving Licence PVC Card', 'ड्राइविंग लाइसेंस पीवीसी कार्ड'), 5),
-
   // Student printing
   {
     slug: 'notes-print-bw',
@@ -675,7 +639,7 @@ async function seed() {
     const { category, ...rest } = p;
     await ProductModel.findOneAndUpdate(
       { slug: p.slug },
-      { $set: { ...rest, category: categoryIds.get(category) } },
+      { $set: { legalCheck: legalCheckFor(p.slug), ...rest, category: categoryIds.get(category) } },
       { upsert: true, runValidators: true },
     );
   }

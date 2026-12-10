@@ -91,7 +91,7 @@ const inSection = (cats) => all.filter((p) => cats.includes(p.category?.slug));
 const individual = retail.filter((p) => !SCHOOL.includes(p.category?.slug));
 
 const nav = `<nav><a href="/">Home</a> · <a href="/products">Products</a> · <a href="/institutions">For Institutions</a> · <a href="/contact">Contact</a></nav>`;
-const footer = `<footer><p>${esc(shop.name || SITE_NAME)}${shop.address ? ` · ${esc(shop.address)}` : ''}${shop.phone ? ` · +91 ${esc(shop.phone)}` : ''}${shop.hours ? ` · ${esc(shop.hours)}` : ''}</p><p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund-policy">Refunds</a> · <a href="/shipping-policy">Shipping</a></p></footer>`;
+const footer = `<footer><p>${esc(shop.name || SITE_NAME)}${shop.address ? ` · ${esc(shop.address)}` : ''}${shop.phone ? ` · +91 ${esc(shop.phone)}` : ''}${shop.hours ? ` · ${esc(shop.hours)}` : ''}</p><p><a href="/terms">Terms</a> · <a href="/privacy">Privacy</a> · <a href="/refund-policy">Refunds</a> · <a href="/shipping-policy">Shipping</a> · <a href="/content-policy">Content policy</a> · <a href="/institution-terms">School data terms</a></p></footer>`;
 const body = (h1, intro, extra = '') => `${nav}<main><h1>${esc(h1)}</h1><p>${esc(intro)}</p>${extra}</main>${footer}`;
 
 const crumbs = (items) => ({
@@ -134,13 +134,13 @@ const businessLd = [
 const seo = en.seo;
 const pages = [
   { path: '/', title: null, description: seo.homeDesc, priority: '1.0', jsonLd: businessLd,
-    html: body('Printing Galaxy — printing, PVC cards, ID cards & gifts', seo.homeDesc, productList(retail.filter((p) => p.isFeatured).slice(0, 12))) },
+    html: body('Printing Galaxy — printing, ID cards & gifts', seo.homeDesc, productList(retail.filter((p) => p.isFeatured).slice(0, 12))) },
   { path: '/products', title: seo.productsTitle, description: seo.productsDesc, priority: '0.9', html: body(seo.productsTitle, seo.productsDesc, productList(individual)),
     jsonLd: crumbs([{ name: 'Home', path: '/' }, { name: 'Products', path: '/products' }]) },
   { path: '/institutions', title: seo.institutionsTitle, description: seo.institutionsDesc, priority: '0.9', html: body(seo.institutionsTitle, seo.institutionsDesc, productList(inSection(SCHOOL))) },
   { path: '/contact', title: seo.contactTitle, description: seo.contactDesc, priority: '0.6', html: body(seo.contactTitle, seo.contactDesc) },
   { path: '/institutions/register', title: en.auth?.registerTitle ?? 'Register your institution', description: seo.registerDesc, priority: '0.5', html: body(en.auth?.registerTitle ?? 'Register', seo.registerDesc) },
-  ...[['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund-policy', 'refund'], ['/shipping-policy', 'shipping']].map(([path, kind]) => ({
+  ...[['/terms', 'terms'], ['/privacy', 'privacy'], ['/refund-policy', 'refund'], ['/shipping-policy', 'shipping'], ['/content-policy', 'content'], ['/institution-terms', 'institution']].map(([path, kind]) => ({
     path, title: en.legal[kind].title, description: seo.legalDesc, priority: '0.3', html: body(en.legal[kind].title, seo.legalDesc),
   })),
 ];
@@ -194,7 +194,7 @@ const template = readFileSync(join(dist, 'index.html'), 'utf8');
 const MANAGED = /\s*<(meta\s+(name|property)="(description|robots|og:[^"]+|twitter:[^"]+)"[^>]*|link rel="canonical"[^>]*)>/g;
 
 function render(page) {
-  const fullTitle = page.title ? `${page.title} | ${SITE_NAME}` : `${SITE_NAME} — Printing, PVC cards, ID cards & gifts`;
+  const fullTitle = page.title ? `${page.title} | ${SITE_NAME}` : `${SITE_NAME} — Printing, ID cards & gifts`;
   const description = clip(page.description, 300);
   const url = `${SITE_URL}${page.path}`;
   const image = page.image || DEFAULT_IMAGE;

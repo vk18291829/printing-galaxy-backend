@@ -12,6 +12,7 @@ import { CategoryModel } from '@/modules/catalog/category.model';
 import { ProductModel } from '@/modules/catalog/product.model';
 import { segmentOf } from '@/modules/catalog/segments';
 import { InstitutionModel } from '@/modules/institutions/institution.model';
+import { needsStaffReview } from '@/modules/legal/legal-checks';
 import { ensureInvoiceNumber, invoiceFileName, renderInvoicePdf } from '@/modules/invoices/invoice.service';
 import type { PricingContext } from '@/modules/institutions/institution.service';
 import { notifications } from '@/modules/notifications/notification.service';
@@ -117,6 +118,7 @@ export async function buildItems(
       productSlug: product.slug,
       workflow: product.workflow,
       unit: product.unit,
+      legalCheck: product.legalCheck ?? 'none',
       options,
       quantity: quote.quantity,
       copies: quote.copies,
@@ -330,6 +332,11 @@ export function assertTransition(
   if (TERMINAL_STATUSES.includes(from)) throw ApiError.conflict(`Order is already ${from.replace('_', ' ')}`);
   const automatic = AUTOMATIC_STATUSES[to];
   if (automatic) throw ApiError.conflict(automatic);
+  // Items with a legal check (certificates, bill books, flyers, logos, wedding cards…) are printed
+  // only after staff record that they checked the content.
+  if (to === 'printing' && !override && needsStaffReview(order.items) && !order.legalReview?.at) {
+    throw ApiError.conflict('Do the content check first: open "Legal check" on this order and confirm the items are safe to print');
+  }
   // Personalised items are printed only after the customer approves the proof.
   if (to === 'printing' && from === 'received' && !override && awaitingProofApproval(order)) {
     throw ApiError.conflict('Send a proof and wait for the customer to approve it before printing');
@@ -379,11 +386,16 @@ export async function changeStatus(
   if (TERMINAL_STATUSES.includes(status)) {
     order.completedAt = new Date();
     const settings = await getSettings();
-    const deleteAfter = new Date(Date.now() + settings.sensitiveRetentionDays * 86_400_000);
-    const fileIds = order.items.flatMap((i) => i.files);
+    const day = 86_400_000;
+    // ID documents go first; other files (photos, designs, proofs) once reprints are unlikely.
+    const fileIds = order.items.flatMap((i) => [...i.files, ...i.proofs.map((p) => p.file)]);
     await FileModel.updateMany(
       { _id: { $in: fileIds }, sensitive: true },
-      { $set: { deleteAfter } },
+      { $set: { deleteAfter: new Date(Date.now() + settings.sensitiveRetentionDays * day) } },
+    );
+    await FileModel.updateMany(
+      { _id: { $in: fileIds }, sensitive: { $ne: true } },
+      { $set: { deleteAfter: new Date(Date.now() + (settings.orderFileRetentionDays ?? 90) * day) } },
     );
   }
 

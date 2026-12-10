@@ -1,5 +1,6 @@
 import { Schema, model, type InferSchemaType, type HydratedDocument } from 'mongoose';
 import { localizedSchema } from '@/common/types';
+import { PRODUCT_LEGAL_CHECKS } from '@/modules/legal/legal-checks';
 
 /**
  * How the priced quantity ("units") is derived:
@@ -91,6 +92,8 @@ const productSchema = new Schema(
     uploadHint: { type: localizedSchema, default: () => ({ en: '' }) },
     /** Identity documents: private storage, staff-only access, auto-delete after retention. */
     sensitive: { type: Boolean, default: false },
+    /** Legal risk: the declaration customers give before ordering, and the staff check before printing. */
+    legalCheck: { type: String, enum: PRODUCT_LEGAL_CHECKS, default: 'none' },
     options: { type: [optionSchema], default: [] },
     pricing: { type: pricingSchema, required: true, default: () => ({}) },
     leadTimeDays: { type: Number, default: 1, min: 0 },

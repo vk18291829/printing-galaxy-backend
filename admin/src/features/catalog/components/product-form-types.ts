@@ -1,4 +1,4 @@
-import type { ProductUnit, ProductWorkflow } from '@/types/api';
+import type { ProductUnit, ProductWorkflow, ProductLegalCheck } from '@/types/api';
 
 interface Localized {
   en: string;
@@ -23,6 +23,7 @@ export interface ProductFormValues {
   acceptedFileTypes: string[];
   uploadHint: Localized;
   sensitive: boolean;
+  legalCheck: ProductLegalCheck;
   options: {
     key: string;
     label: Localized;

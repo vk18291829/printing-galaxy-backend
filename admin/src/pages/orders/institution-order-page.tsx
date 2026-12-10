@@ -22,6 +22,7 @@ import { useNavigate, useSearchParams } from 'react-router';
 import { confirmAction } from '@/components/common/confirm-dialog';
 import { DynamicIcon } from '@/components/common/dynamic-icon';
 import { EmptyState, PageHeader, PageLoader, SectionTitle, Spinner } from '@/components/common/states';
+import { CounterConsent, isLegalCheck } from '@/features/legal/legal';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
@@ -37,7 +38,7 @@ import { newIdempotencyKey } from '@/lib/api-client';
 import { formatINR, formatNumber, round2, taxIncluded } from '@/lib/format';
 import { en, unitLabel } from '@/lib/l10n';
 import { cn } from '@/lib/utils';
-import type { Institution, Product, Quote, SizeUnit } from '@/types/api';
+import type { Institution, Product, Quote, SizeUnit, LegalCheckKind } from '@/types/api';
 
 type StepId = 'school' | 'product' | 'size' | 'options' | 'quantity' | 'review';
 
@@ -214,6 +215,8 @@ export default function InstitutionOrderPage() {
   const [reference, setReference] = useState('');
   const [note, setNote] = useState('');
   const [internalNote, setInternalNote] = useState('');
+  const [declared, setDeclared] = useState<LegalCheckKind[]>([]);
+  const [termsAgreed, setTermsAgreed] = useState(false);
   // One key per order being built, so a double click or retry never creates two orders.
   const idempotencyKey = useRef(newIdempotencyKey());
 
@@ -310,6 +313,11 @@ export default function InstitutionOrderPage() {
             ? quoteValid
             : true;
 
+  // Risky products (student data, certificates, flyers…): the school confirms the declaration.
+  const productCheck = product?.legalCheck;
+  const legalKinds: LegalCheckKind[] = isLegalCheck(productCheck) ? [productCheck] : [];
+  const consentGiven = termsAgreed && legalKinds.every((k) => declared.includes(k));
+
   const submit = async (asQuote: boolean) => {
     if (!product || !quote || !institution) return;
     let orderId = '';
@@ -338,6 +346,7 @@ export default function InstitutionOrderPage() {
           reference: reference.trim() || undefined,
           customerNote: note.trim() || undefined,
           internalNote: internalNote.trim() || undefined,
+          consent: { terms: true, declarations: legalKinds },
         });
         orderId = order._id;
       },
@@ -445,16 +454,17 @@ export default function InstitutionOrderPage() {
 
         {step === 'review' && (
           <div className="space-y-2 pt-1">
+            <CounterConsent who="school" kinds={legalKinds} value={declared} onChange={setDeclared} terms={termsAgreed} onTerms={setTermsAgreed} />
             <Button
               size="lg"
               variant="brand"
               className="w-full"
-              disabled={!approved || !quoteValid || priceOnRequest || createOrder.isPending}
+              disabled={!approved || !consentGiven || !quoteValid || priceOnRequest || createOrder.isPending}
               onClick={() => void submit(false)}
             >
               <IconCheck /> Place order
             </Button>
-            <Button size="lg" variant="outline" className="w-full" disabled={!approved || !quoteValid || createOrder.isPending} onClick={() => void submit(true)}>
+            <Button size="lg" variant="outline" className="w-full" disabled={!approved || !consentGiven || !quoteValid || createOrder.isPending} onClick={() => void submit(true)}>
               <IconFileInvoice /> Request quote
             </Button>
             <p className="text-xs leading-relaxed text-muted-foreground">

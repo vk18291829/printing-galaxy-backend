@@ -115,6 +115,8 @@ async function afterPayment(req: Request | null, orderId: Types.ObjectId | strin
     order.status = 'received';
     order.cancelReason = undefined;
     order.completedAt = undefined;
+    // The order is open again: keep its files until it completes.
+    await FileModel.updateMany({ order: order._id }, { $unset: { deleteAfter: 1 } });
     order.statusHistory.push({ status: 'received', note: 'Payment received after the time limit', byKind: 'system', at: new Date() });
     await order.save();
     logEvent('order.reinstated', { orderNumber: order.orderNumber });

@@ -177,3 +177,6 @@ export function withEnv(patch: Partial<typeof env>) {
   Object.assign(env, patch);
   return () => Object.assign(env, before);
 }
+
+/** Agreement to the terms, sent with every new order (modules/legal). */
+export const CONSENT = { terms: true as const, declarations: [] as string[] };

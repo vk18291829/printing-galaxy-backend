@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import type { FilterQuery } from 'mongoose';
 import { z } from 'zod';
+import { buildConsent } from '@/modules/legal/consent';
 import { ApiError } from '@/common/errors';
 import { idempotencyHeader } from '@/common/idempotency';
 import type { AuthContext } from '@/common/types';
@@ -100,6 +101,7 @@ ordersRouter.post('/', validate({ body: createOrderSchema }), async (req, res) =
 
   await discardStaleDrafts(auth, input.items.flatMap((i) => i.fileIds));
   const items = await buildItems(input.items, ctx, auth);
+  const consent = buildConsent(items, input.consent, { channel: 'online', by: auth.id, byKind: auth.kind });
   // Custom sizes have no list price, so they always go through a quote the customer accepts.
   const quoteRequested = input.requestQuote || items.some((i) => i.customSize);
   const needsQuote = quoteRequested || items.some((i) => i.workflow === 'quote');
@@ -130,6 +132,7 @@ ordersRouter.post('/', validate({ body: createOrderSchema }), async (req, res) =
     customerNote: input.customerNote,
     reference: input.reference,
     quote: { requested: quoteRequested },
+    consent,
   }, key);
   // An unpaid checkout is announced to the shop when the payment arrives (payment.service).
   if (!replayed && !order.draft) {
