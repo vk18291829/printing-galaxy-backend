@@ -16,6 +16,11 @@
     "sample-images": "tsx --env-file-if-exists=.env scripts/sample-images.ts",
     "remove-pvc": "tsx --env-file-if-exists=.env scripts/remove-pvc.ts",
     "legal-checks": "tsx --env-file-if-exists=.env scripts/legal-checks.ts",
+    "db:clean": "tsx --env-file-if-exists=.env scripts/db-clean.ts",
+    "admin:check": "tsx --env-file-if-exists=.env scripts/admin-credentials.ts check",
+    "admin:sync": "tsx --env-file-if-exists=.env scripts/admin-credentials.ts sync",
+    "admin:rotate": "tsx --env-file-if-exists=.env scripts/admin-credentials.ts rotate",
+    "seed:demo-guide": "tsx --env-file-if-exists=.env scripts/demo-guide.ts",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest"

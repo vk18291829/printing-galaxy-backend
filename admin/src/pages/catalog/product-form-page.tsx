@@ -272,7 +272,7 @@ export default function ProductFormPage() {
               <CardDescription>Size, paper, binding… each choice can change the price.</CardDescription>
             </CardHeader>
             <CardContent>
-              <OptionsEditor control={control} register={register} />
+              <OptionsEditor control={control} register={register} setValue={setValue} getValues={getValues} />
             </CardContent>
           </Card>
         </div>
