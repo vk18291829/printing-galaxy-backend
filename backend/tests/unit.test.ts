@@ -6,6 +6,8 @@ import { numberToWordsIndian, rupeesInWords, winAnsi } from '@/modules/invoices/
 import { quoteProduct } from '@/modules/pricing/pricing.service';
 import { toCsv } from '@/modules/reports/csv';
 import { addWorkingDays, generateOrderNumber } from '@/modules/orders/order.service';
+import { createOrderSchema } from '@/modules/orders/order.schema';
+import { zodIssueMessage } from '@/common/zod-message';
 
 const L = (en: string) => ({ en, hi: '' });
 const notes = {
@@ -122,5 +124,22 @@ describe('shop dates use Indian time, whatever the server clock', () => {
     expect(addWorkingDays(new Date('2026-10-31T04:30:00Z'), 1).toISOString()).toBe('2026-11-02T04:30:00.000Z');
     // 01:30 on Sunday 1 Nov in India (still Saturday in UTC) + 1: Monday 2 Nov.
     expect(addWorkingDays(new Date('2026-10-31T20:00:00Z'), 1).toISOString()).toBe('2026-11-01T20:00:00.000Z');
+  });
+});
+
+describe('validation messages', () => {
+  const first = (schema: import('zod').ZodTypeAny, value: unknown) => zodIssueMessage((schema.safeParse(value) as { error: import('zod').ZodError }).error.issues[0]!);
+
+  it('names the missing field instead of a bare "Required"', () => {
+    expect(first(createOrderSchema, { items: [{ productId: '6b1a6cb8da5b7aa198fed306' }], fulfilment: { method: 'pickup' }, consent: { terms: true } })).toBe('Payment method is required');
+  });
+
+  it('says which cart item and field is wrong', () => {
+    const msg = first(createOrderSchema, { items: [{ productId: '6b1a6cb8da5b7aa198fed306', copies: 0 }], fulfilment: { method: 'pickup' }, paymentMethod: 'online', consent: { terms: true } });
+    expect(msg).toMatch(/^Item 1: Copies/);
+  });
+
+  it('keeps messages written in the schema', () => {
+    expect(first(createOrderSchema, { items: [], fulfilment: { method: 'pickup' }, paymentMethod: 'online', consent: { terms: true } })).toBe('Your cart is empty');
   });
 });

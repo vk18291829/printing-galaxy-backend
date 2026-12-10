@@ -2,6 +2,7 @@ import type { ErrorRequestHandler, RequestHandler, Response } from 'express';
 import mongoose from 'mongoose';
 import { ZodError } from 'zod';
 import { ApiError } from '@/common/errors';
+import { zodIssueMessage } from '@/common/zod-message';
 import { isProd } from '@/config/env';
 import { logger } from '@/config/logger';
 
@@ -19,8 +20,8 @@ export const errorHandler: ErrorRequestHandler = (err, req, res, _next) => {
   if (err instanceof ZodError) {
     send(res, 422, {
       code: 'VALIDATION_ERROR',
-      message: err.issues[0]?.message ?? 'Invalid input',
-      details: err.issues.map((i) => ({ path: i.path.join('.'), message: i.message })),
+      message: err.issues[0] ? zodIssueMessage(err.issues[0]) : 'Invalid input',
+      details: err.issues.map((i) => ({ path: i.path.join('.'), message: zodIssueMessage(i) })),
     });
     return;
   }

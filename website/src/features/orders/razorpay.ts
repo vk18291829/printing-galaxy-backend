@@ -80,6 +80,9 @@ async function openCheckout(orderId: string, lang: string): Promise<boolean> {
       theme: { color: '#0b2a65' },
       config: { display: { language: lang === 'hi' ? 'hi' : 'en' } },
       handler: (response: RazorpayResponse) => {
+        // An incomplete reply cannot be verified here; `false` makes the caller ask the server to
+        // check with Razorpay, instead of showing the customer a bare "Required".
+        if (!response?.razorpay_order_id || !response.razorpay_payment_id || !response.razorpay_signature) return resolve(false);
         paymentsApi.verify(response).then(() => resolve(true), reject);
       },
       modal: { ondismiss: () => resolve(false) },
